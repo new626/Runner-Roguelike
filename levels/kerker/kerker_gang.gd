@@ -71,8 +71,8 @@ func _shaft() -> void:
 	rune_band(Vector3(-3.2, 0.02, -length + 0.25), Vector3(3.2, 0.02, -length + 0.25), Vector3.BACK, 0.62)
 	for k in 3:
 		_chevron(Vector3(side * (k - 1) * 2.2, 3.2, -length - SHAFT_DEPTH + 0.06), side)
-	_light(Vector3(0, 3.2, -length - SHAFT_DEPTH + 1.5), 10.0)
-	_light(Vector3(side * 4.0, -DROP + 4.0, middle), 12.0)
+	light(Vector3(0, 3.2, -length - SHAFT_DEPTH + 1.5), RUNE_GREEN, 1.4, 10.0)
+	light(Vector3(side * 4.0, -DROP + 4.0, middle), RUNE_GREEN, 1.4, 12.0)
 
 	var transition := LevelTransition.new()
 	transition.turn_degrees = turn_degrees
@@ -94,15 +94,6 @@ func _chevron(at: Vector3, side: float) -> void:
 	for half: float in [-1.0, 1.0]:
 		var bar := box(Vector3(1.7, 0.28, 0.08), at + Vector3(0, half * 0.55, 0), glow(RUNE_GREEN, 1.7))
 		bar.rotation.z = -side * half * PI * 0.25
-
-
-func _light(at: Vector3, reach: float) -> void:
-	var light := OmniLight3D.new()
-	light.position = at
-	light.light_color = RUNE_GREEN
-	light.light_energy = 1.4
-	light.omni_range = reach
-	add_child(light)
 
 
 func _area(area: Area3D, size: Vector3, at: Vector3, lift := 0.0) -> void:

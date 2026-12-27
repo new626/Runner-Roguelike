@@ -241,6 +241,7 @@ func _add(mesh: Mesh, at: Vector3, material: Material) -> MeshInstance3D:
 	instance.material_override = material
 	instance.position = at
 	instance.extra_cull_margin = 60.0 # gebogen ist es woanders zu sehen als an seinem Platz
+	instance.visibility_range_end = 420.0 # andere Ebenen sollen nicht im Halo-Himmel hängen
 	add_child(instance)
 	return instance
 
