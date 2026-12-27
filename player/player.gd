@@ -3,11 +3,14 @@ extends CharacterBody3D
 ## Spielfigur. Hält gemeinsame Werte und Hilfsfunktionen, die eigentliche
 ## Logik liegt in den Zuständen unter "States".
 
+signal attack_started(attack: AttackData)
 signal hit_landed(attack: AttackData)
 signal jumped(is_double: bool)
 signal landed(fall_speed: float)
 
 const ATTACK_BUFFER := 0.25
+## Abstand von der Körpermitte, in dem eine Wand zum Wallrun reicht.
+const WALL_REACH := 0.85
 const LOCK_ON_RANGE := 5.5
 const LOCK_ON_CONE := 60.0
 ## "Weicher" Lock-on: höchstens so viel Grad wird ein Schlag korrigiert.
@@ -30,6 +33,11 @@ var dash_cooldown_left := 0.0
 var invulnerable_left := 0.0
 var air_jumps_left := 0
 var air_dashes_left := 0
+var wall_jump_lock_left := 0.0
+## Wand beim Wallrun: -1 links, 1 rechts, 0 keine.
+var wall_side := 0
+## Zuletzt benutzte Wand. Dieselbe zählt erst nach einer Landung wieder.
+var wall_normal := Vector3.ZERO
 
 var _hit_stop_left := 0.0
 var _can_cut_jump := false
@@ -68,6 +76,7 @@ func _physics_process(delta: float) -> void:
 		coyote_left = stats.coyote_time
 		air_jumps_left = stats.air_jumps
 		air_dashes_left = stats.air_dashes
+		wall_normal = Vector3.ZERO
 	_visual.rotation.y = facing_yaw
 
 
@@ -86,8 +95,14 @@ func is_invulnerable() -> bool:
 	return invulnerable_left > 0.0
 
 
+func is_hit_stopped() -> bool:
+	return _hit_stop_left > 0.0
+
+
 func respawn(at: Transform3D) -> void:
 	change_state(&"Air")
+	wall_normal = Vector3.ZERO
+	wall_jump_lock_left = 0.0
 	velocity = Vector3.ZERO
 	_hit_stop_left = 0.0
 	_animation.speed_scale = 1.0
@@ -195,6 +210,46 @@ func try_attack() -> bool:
 	return true
 
 
+func try_wall_run() -> bool:
+	var travel := horizontal_velocity()
+	var input := move_direction()
+	if travel.length() < stats.wall_run_min_speed or input.is_zero_approx():
+		return false
+	for side: Vector3 in [travel.cross(Vector3.UP).normalized(), travel.cross(Vector3.DOWN).normalized()]:
+		var normal := find_wall(side)
+		if normal == Vector3.ZERO or normal.dot(wall_normal) > 0.9:
+			continue
+		# Schräg anlaufen ist gut, frontal dagegen oder davon weg nicht.
+		if travel.normalized().dot(normal) < -0.8 or input.dot(normal) > 0.3:
+			continue
+		wall_normal = normal
+		change_state(&"WallRun")
+		return true
+	return false
+
+
+## Normale einer senkrechten Wand in dieser Richtung, sonst Vector3.ZERO.
+func find_wall(direction: Vector3) -> Vector3:
+	var hit := _raycast(Vector3.UP * 1.1, direction * WALL_REACH)
+	if hit and absf(hit.normal.y) < 0.1:
+		return hit.normal
+	return Vector3.ZERO
+
+
+func wall_jump(along: Vector3) -> void:
+	jump_buffer_left = 0.0
+	change_state(&"Air")
+	velocity = along + wall_normal * stats.wall_jump_push + Vector3.UP * stats.jump_velocity
+	wall_jump_lock_left = stats.wall_jump_lock
+	_can_cut_jump = true
+	jumped.emit(false)
+
+
+## Ob beim nächsten Schritt mit diesem Tempo noch Boden unter der Figur ist.
+func has_ground_ahead(step: Vector3) -> bool:
+	return not _raycast(step + step.normalized() * 0.3 + Vector3.UP * 0.5, Vector3.DOWN * 1.2).is_empty()
+
+
 func begin_level_turn() -> void:
 	change_state(&"LevelTurn")
 
@@ -209,6 +264,7 @@ func play_attack(attack: AttackData) -> void:
 	hitbox.configure(attack.reach, attack.cone_angle)
 	_animation.stop()
 	_animation.play(attack.animation)
+	attack_started.emit(attack)
 
 
 func stop_attack_animation() -> void:
@@ -260,6 +316,12 @@ func _on_target_hit(target: Node3D) -> void:
 #endregion
 
 
+func _raycast(offset: Vector3, ray: Vector3) -> Dictionary:
+	var from := global_position + offset
+	return get_world_3d().direct_space_state.intersect_ray(
+			PhysicsRayQueryParameters3D.create(from, from + ray, 1))
+
+
 func _read_buttons() -> void:
 	if Input.is_action_just_pressed(&"jump"):
 		jump_buffer_left = stats.jump_buffer
@@ -276,3 +338,4 @@ func _tick_timers(delta: float) -> void:
 	dash_buffer_left -= delta
 	dash_cooldown_left -= delta
 	invulnerable_left -= delta
+	wall_jump_lock_left -= delta

@@ -39,10 +39,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"toggle_camera_cut"):
 		GameSettings.hard_camera_cut = not GameSettings.hard_camera_cut
 		GameSettings.save()
+	elif event is InputEventKey and event.is_pressed() and event.keycode in [KEY_1, KEY_2, KEY_3]:
+		start_at(event.keycode - KEY_0)
 
 
 func restart() -> void:
-	_checkpoint = $Ebene1/Start
+	start_at(1)
+
+
+func start_at(level: int) -> void:
+	_checkpoint = get_node("Ebene%d/Start" % level)
 	hud.show_message("")
 	_respawn()
 
