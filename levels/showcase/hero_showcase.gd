@@ -30,7 +30,9 @@ const STEPS := [
 	[16.55, "pose", 0.0, 0.0, "idle", 0.45, 1.0, 0.0],
 ]
 const LENGTH := 20.5
-const WALL_X := 2.55
+## Abstand der Figur zur Wand: so berühren die Füße sie gerade.
+const WALL_X := 2.2
+const WALL_FACE := 3.05
 ## Zeitpunkte, zu denen die Kombo trifft, und welche Drohne es erwischt.
 const HITS := [[14.16, 0], [14.54, 1], [15.21, 2]]
 
@@ -108,7 +110,7 @@ func _move(delta: float) -> void:
 	var side := WALL_X if state in ["leap", "wall"] else 0.0
 	hero.x = lerpf(hero.x, side, 1.0 - exp(-(9.0 if side > 0.0 else 4.5) * delta))
 	_hero.position = hero
-	var roll := 0.42 if state == "wall" else 0.0
+	var roll := 0.12 if state == "wall" else 0.0
 	_hero.rotation.z = lerpf(_hero.rotation.z, roll, 1.0 - exp(-10.0 * delta))
 
 
@@ -204,7 +206,7 @@ func _view() -> Array:
 	if t < 7.35:
 		return ["sprung", Vector3(-3.9, 0.7, -2.2), Vector3(0, 1.25, -0.2), 52.0, 0.0]
 	if t < 10.75:
-		return ["wand", Vector3(-1.7, 1.35, 2.3), Vector3(0.7, 1.15, -1.6), 60.0, 11.0]
+		return ["wand", Vector3(-2.1, 1.3, 1.9), Vector3(0.75, 1.0, -0.9), 58.0, 11.0]
 	if t < 11.75:
 		return ["landung", Vector3(1.5, 0.6, -3.9), Vector3(0, 1.05, 0), 48.0, 0.0]
 	if t < 13.3:
@@ -286,11 +288,14 @@ func _build_city() -> void:
 	_roof(-86.0, -150.0, CYAN)
 	var building := ShaderMaterial.new()
 	building.shader = preload("res://shaders/neon_building.gdshader")
-	_box(Vector3(6, 44, 21), Vector3(WALL_X + 0.52 + 3.0, -8, -76.5), _flat(Color(0.20, 0.18, 0.36)))
+	var wall := _flat(Color(0.20, 0.18, 0.36))
+	wall.emission_enabled = true  # sonst verschwindet die dunkle Hose vor der Schattenseite
+	wall.emission = Color(0.17, 0.10, 0.33)
+	_box(Vector3(6, 44, 21), Vector3(WALL_FACE + 3.02, -8, -76.5), wall)
 	for k in 3:
-		_box(Vector3(0.05, 0.10, 20.6), Vector3(WALL_X + 0.50, 0.35 + k * 2.1, -76.5), _glow([CYAN, PINK, CYAN][k], 1.8))
+		_box(Vector3(0.05, 0.10, 20.6), Vector3(WALL_FACE, 0.35 + k * 2.1, -76.5), _glow([CYAN, PINK, CYAN][k], 1.8))
 	for k in 6:
-		_box(Vector3(0.04, 1.5, 0.9), Vector3(WALL_X + 0.50, 3.6, -68.5 - k * 3.2), _glow(PINK if k % 2 else CYAN, 0.8))
+		_box(Vector3(0.04, 1.5, 0.9), Vector3(WALL_FACE, 3.6, -68.5 - k * 3.2), _glow(PINK if k % 2 else CYAN, 0.8))
 	for i in 150:
 		var side := -1.0 if i % 2 else 1.0
 		var row := randi_range(0, 3)
