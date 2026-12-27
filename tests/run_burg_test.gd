@@ -1,6 +1,7 @@
 extends SceneTree
 ## Ein Bot läuft die Burg über echte Eingaben vom Start bis zum Ziel.
 ## godot --headless --fixed-fps 60 --path . --script tests/run_burg_test.gd
+## Mit "-- schwung" am Ende läuft er dauernd mit vollem Schwung.
 
 const WALL_START := -34.0
 
@@ -51,7 +52,10 @@ func _run() -> void:
 	var slid := false
 	var last_z := player.global_position.z
 	Input.action_press("move_forward")
+	var full_momentum := OS.get_cmdline_user_args().has("schwung")
 	for i in 60 * 60:
+		if full_momentum:
+			player.momentum.amount = player.stats.momentum_max
 		await physics_frame
 		if reached[0]:
 			break
