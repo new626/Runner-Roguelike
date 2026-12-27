@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://levels/showcase/hero_showcase.gd" id="1"]
-[ext_resource type="PackedScene" path="res://assets/models/rogue/rogue.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/veyra/veyra.tscn" id="2"]
 [ext_resource type="Script" path="res://combat/blade_trail.gd" id="3"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
