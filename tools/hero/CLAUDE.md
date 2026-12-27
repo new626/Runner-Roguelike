@@ -6,3 +6,4 @@
 - `hero.glb`: Farben und Muster: `paint_*`, gemalt nach Position am Körper statt in der UV-Karte. Neue Teile: `outfit()`, `katana()`.
 - Neue Bewegung: Zeile in `CLIPS`, Auswahl siehe `static/assets/human/animations` in Mesh2Motion. Danach in Godot neu importieren.
 - `retarget.py`: `BONES` ordnet Quell- und Zielknochen zu.
+- `build_scythe.py` erzeugt `assets/models/scythe/scythe.glb`. Neue Waffen liegen wie dort in der rechten Hand: Ursprung ist die Faust, Kopf nach -Z. Zweihändige Bewegungen kommen in `CLIPS` von `build_veyra.py`.

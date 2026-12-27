@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://combat/attack_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+animation = &"scythe_1"
+damage = 18
+knockback = 9.0
+advance_speed = 3.5
+reach = 3.9
+cone_angle = 170.0
+hit_stop = 0.07
+screen_shake = 0.2

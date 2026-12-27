@@ -26,6 +26,7 @@ func _run() -> void:
 	await _test_level_turn(true)
 	await _test_fall_respawns()
 	await _test_combo()
+	await _test_scythe()
 	await _test_attack_cancel()
 	await _test_attack_stops_at_edge()
 	await _test_wall_run()
@@ -172,13 +173,53 @@ func _test_combo() -> void:
 		await physics_frame
 	player.hit_landed.disconnect(record)
 	var hero: HeroModel = player.get_node("Visual/Model/Hero")
-	for attack in player.combo:
+	for attack: AttackData in player.weapons.reduce(
+			func(all: Array, weapon: WeaponData) -> Array: return all + weapon.combo, []):
 		var clip: StringName = PlayerVisual.ATTACKS[attack.animation][0]
 		_check("Held hat die Bewegung %s" % clip, hero.player.has_animation(clip))
 	_check("Kombo trifft einmal pro Schlag: %s" % [hits], str(hits) == str([&"slash_1", &"slash_2", &"finisher"]))
 	_check("Schaden summiert sich", dummy.health == dummy.max_health - 40)
 	_check("Ziel im Rücken bleibt unberührt", behind.health == behind.max_health)
 	_check("Kombo endet von selbst", player.state.name == &"Ground")
+
+
+func _test_scythe() -> void:
+	var left: TrainingDummy = main.get_node("Ebene1/Puppe1")
+	var right: TrainingDummy = main.get_node("Ebene1/Puppe2")
+	await _place(Vector3(0, 0, 4))
+	var hero: HeroModel = player.get_node("Visual/Model/Hero")
+	await _tap("switch_weapon")
+	_check("Wechsel zur Sense", player.weapon.display_name == "Sense")
+	_check("Die Hand zeigt nur die Sense", hero.weapon != hero.katana and hero.weapon.visible and not hero.katana.visible)
+
+	left.health = left.max_health
+	right.health = right.max_health
+	left.global_position = player.global_position + Vector3(-1.2, 0, -2.0)
+	right.global_position = player.global_position + Vector3(1.2, 0, -2.0)
+	await _tap("attack", 30)
+	_check("Ein Sensenhieb trifft zwei Gegner: %d, %d" % [left.health, right.health],
+			left.health == left.max_health - 18 and right.health == right.max_health - 18)
+	while player.state.name == &"Attack":
+		await physics_frame
+
+	# Wechsel mitten in der Kombo: erst im Kombo-Fenster, der zweite Schlag ist der des Katanas.
+	var attacks: Array[StringName] = []
+	var record := func(attack: AttackData) -> void: attacks.append(attack.animation)
+	player.attack_started.connect(record)
+	await _tap("attack")
+	await _tap("switch_weapon")
+	_check("Im Schlag bleibt die Waffe", player.weapon.display_name == "Sense")
+	while player.weapon.display_name == "Sense" and player.state.name == &"Attack":
+		await physics_frame
+	await _tap("attack")
+	player.attack_started.disconnect(record)
+	_check("Kombo läuft mit der neuen Waffe weiter: %s" % [attacks], str(attacks) == str([&"scythe_1", &"slash_2"]))
+	_check("Katana ist wieder in der Hand", hero.weapon == hero.katana and hero.katana.visible)
+	while player.state.name == &"Attack":
+		await physics_frame
+	# Aus dem Weg für die nächsten Tests.
+	left.global_position.x = -6.0
+	right.global_position.x = 6.0
 
 
 func _test_attack_cancel() -> void:

@@ -17,6 +17,7 @@ var _combo_left := 0.0
 @onready var _combo: Label = $Combo
 @onready var _health: ProgressBar = $Health
 @onready var _help: Label = $Help
+@onready var _weapon: Label = $Weapon
 @onready var _message: Label = $Message
 
 
@@ -27,6 +28,7 @@ func _process(delta: float) -> void:
 	_combo.text = "%d Treffer" % _hits if _hits > 0 else ""
 	if player:
 		_health.value = player.health
+		_weapon.text = player.weapon.display_name
 		_status.text = "%s   %.1f m/s%s\nKamera: %s" % [
 			STATE_NAMES[player.state.name], player.horizontal_speed(),
 			"   UNVERWUNDBAR" if player.is_invulnerable() else "",

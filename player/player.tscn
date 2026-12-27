@@ -2,10 +2,6 @@
 
 [ext_resource type="Script" path="res://player/player.gd" id="1_yllr7"]
 [ext_resource type="Resource" path="res://player/movement_stats.tres" id="2_kb6p2"]
-[ext_resource type="Script" path="res://combat/attack_data.gd" id="3_wodsf"]
-[ext_resource type="Resource" path="res://combat/attacks/slash_1.tres" id="4_32hag"]
-[ext_resource type="Resource" path="res://combat/attacks/slash_2.tres" id="5_tqiix"]
-[ext_resource type="Resource" path="res://combat/attacks/finisher.tres" id="6_e7oew"]
 [ext_resource type="Script" path="res://player/player_visual.gd" id="7_c35mf"]
 [ext_resource type="Script" path="res://combat/cone_hitbox.gd" id="8_65viv"]
 [ext_resource type="Script" path="res://player/states/ground_state.gd" id="9_x7c3f"]
@@ -17,6 +13,9 @@
 [ext_resource type="Script" path="res://player/states/hurt_state.gd" id="18_hurt"]
 [ext_resource type="PackedScene" path="res://assets/models/veyra/veyra.tscn" id="14_hero"]
 [ext_resource type="Script" path="res://combat/blade_trail.gd" id="15_trail"]
+[ext_resource type="Script" path="res://combat/weapon_data.gd" id="19_weapon"]
+[ext_resource type="Resource" path="res://combat/weapons/katana.tres" id="20_katana"]
+[ext_resource type="Resource" path="res://combat/weapons/scythe.tres" id="21_scythe"]
 [ext_resource type="Shader" path="res://shaders/ghost.gdshader" id="16_ghost"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ghost"]
@@ -170,10 +169,94 @@ tracks/1/keys = {
 "values": [false, true]
 }
 
+[sub_resource type="Animation" id="Animation_scythe_1"]
+length = 0.75
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Visual/ConeHitbox:active")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.4),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:chain_open")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.48),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+
+[sub_resource type="Animation" id="Animation_scythe_2"]
+length = 0.8
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Visual/ConeHitbox:active")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.19, 0.4),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:chain_open")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.55),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+
+[sub_resource type="Animation" id="Animation_scythe_3"]
+length = 1.05
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Visual/ConeHitbox:active")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.45, 0.58),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:chain_open")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_gswnw"]
 _data = {
 &"RESET": SubResource("Animation_dx5ib"),
 &"finisher": SubResource("Animation_a2xo5"),
+&"scythe_1": SubResource("Animation_scythe_1"),
+&"scythe_2": SubResource("Animation_scythe_2"),
+&"scythe_3": SubResource("Animation_scythe_3"),
 &"slash_1": SubResource("Animation_art4l"),
 &"slash_2": SubResource("Animation_fjxoa")
 }
@@ -184,7 +267,7 @@ collision_mask = 5
 floor_snap_length = 0.3
 script = ExtResource("1_yllr7")
 stats = ExtResource("2_kb6p2")
-combo = Array[ExtResource("3_wodsf")]([ExtResource("4_32hag"), ExtResource("5_tqiix"), ExtResource("6_e7oew")])
+weapons = Array[ExtResource("19_weapon")]([ExtResource("20_katana"), ExtResource("21_scythe")])
 
 [node name="Shape" type="CollisionShape3D" parent="." unique_id=1841640596]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)

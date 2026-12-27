@@ -35,6 +35,14 @@ func _ready() -> void:
 	material_override = material
 
 
+## Spur an eine andere Waffe hängen, ohne die alte Spur mit ihr zu verbinden.
+func start_new(new_blade: Node3D, base: Vector3, tip: Vector3) -> void:
+	blade = new_blade
+	base_offset = base
+	tip_offset = tip
+	_points.clear()
+
+
 ## Spur an die Klinge eines Gegners hängen. Sie wird erst gezeichnet, wenn dessen Knochen
 ## fertig sind, sonst hinkt sie ein Bild hinterher.
 func follow(model: EnemyModel) -> void:
