@@ -20,3 +20,7 @@ extends Resource
 @export var attacks: Array[EnemyAttack]
 @export var pause_min := 0.5
 @export var pause_max := 1.2
+## Bis zu so viele Schläge in einer Folge. Die Länge ist zufällig, damit man nicht zu früh kontert.
+@export var combo_max := 1
+## Kürzere Ankündigung für den zweiten und jeden weiteren Schlag.
+@export var combo_windup := 0.5

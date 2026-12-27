@@ -23,6 +23,20 @@ func run(tests: SceneTree) -> void:
 	var delay := await _wait(func() -> bool: return _player.health < Player.MAX_HEALTH, 6.0)
 	_check("Treffer kommt erst nach der Ankündigung (%.2f s)" % delay, delay >= 0.7)
 
+	_knight._combo_left = 1
+	await _wait(func() -> bool: return _knight.state == MeleeEnemy.State.WINDUP, 1.0)
+	_check("Folgeschlag kommt sofort und wieder mit Ankündigung", _knight.state == MeleeEnemy.State.WINDUP
+			and _knight._windup == _knight.stats.combo_windup and _knight._warning.visible)
+
+	_knight.reset()
+	await _wait(func() -> bool: return _knight.state == MeleeEnemy.State.CHASE, 8.0)
+	var circling := 0
+	while _knight.state == MeleeEnemy.State.CHASE and circling < 180:
+		circling += 1
+		_player.global_position = _knight.global_position + Vector3.FORWARD.rotated(Vector3.UP, circling * 0.09) * 2.0
+		await _ticks(1)
+	_check("Wer ihn eng umkreist, wird trotzdem angegriffen", _knight.state == MeleeEnemy.State.WINDUP)
+
 	var before := _player.health
 	_player.invulnerable_left = 1.0
 	_check("Ausweichen schützt", not _player.take_hit(20, Vector3.BACK, 0.0) and _player.health == before)

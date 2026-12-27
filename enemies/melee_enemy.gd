@@ -9,9 +9,14 @@ enum State { SLEEP, RISE, CHASE, WINDUP, STRIKE, STAGGER, DEAD }
 
 const GRAVITY := 38.0
 const FRICTION := 24.0
+## Der Vorstoß ist sofort auf Tempo und steht sofort, sonst stimmt der Warnfächer nicht.
+const LUNGE_GRIP := 400.0
 const FLASH_TIME := 0.10
-## Ab diesem Anteil der Ankündigung dreht er sich nicht mehr mit. Dann lohnt das Ausweichen.
-const AIM_UNTIL := 0.7
+## So lange vor dem Schlag dreht er sich nicht mehr mit. Dann lohnt das Ausweichen.
+const AIM_LOCK := 0.15
+const AIM_TURN := 2.0
+## Pause zwischen dem Treffer und dem nächsten Ausholen einer Folge.
+const COMBO_GAP := 0.1
 const RISE_SPEED := 1.3
 ## So lange erlischt er, und so lange bleibt die Kamera bei ihm.
 const DEATH_TIME := 1.8
@@ -26,6 +31,8 @@ var _player: Player
 var _attack: EnemyAttack
 var _time := 0.0
 var _pause := 0.0
+var _windup := 0.0
+var _combo_left := 0
 var _hit_stop := 0.0
 var _flash := 0.0
 var _poise_damage := 0.0
@@ -78,7 +85,9 @@ func take_hit(damage: int, knockback: Vector3, hit_stop: float) -> void:
 		_enter(State.DEAD)
 		died.emit()
 		return
-	_poise_damage += damage
+	# Im Wanken zählt nichts, sonst ließe er sich endlos festhalten.
+	if state != State.STAGGER:
+		_poise_damage += damage
 	if _poise_damage >= stats.poise:
 		_poise_damage = 0.0
 		velocity = knockback
@@ -173,11 +182,10 @@ func _chase(delta: float) -> void:
 		_slide(Vector3.ZERO, delta)
 		_model.play(&"idle", 0.25)
 		return
-	if _pause <= 0.0 and absf(_player.global_position.y - global_position.y) < 2.0 and _facing().angle_to(offset) < 0.5:
-		var options := stats.attacks.filter(func(attack: EnemyAttack) -> bool:
-			return distance >= attack.min_distance and distance <= attack.max_distance)
-		if not options.is_empty():
-			_attack = options.pick_random()
+	if _pause <= 0.0 and absf(_player.global_position.y - global_position.y) < 2.0:
+		if _choose_attack():
+			_combo_left = randi_range(1, stats.combo_max) - 1
+			_windup = _attack.windup
 			_enter(State.WINDUP)
 			return
 	var speed := stats.run_speed if distance > stats.run_distance else stats.walk_speed
@@ -192,10 +200,20 @@ func _chase(delta: float) -> void:
 		_model.play(&"walk", 0.25, 1.3)
 
 
+func _choose_attack() -> bool:
+	var distance := _to_player().length()
+	var options := stats.attacks.filter(func(attack: EnemyAttack) -> bool:
+		return distance >= attack.min_distance and distance <= attack.max_distance)
+	if options.is_empty():
+		return false
+	_attack = options.pick_random()
+	return true
+
+
 func _wind_up(delta: float) -> void:
-	var done := _time / _attack.windup
-	if done < AIM_UNTIL:
-		_turn_to(_to_player(), delta)
+	var done := _time / _windup
+	if _time < _windup - AIM_LOCK:
+		_turn_to(_aim(), delta * AIM_TURN)
 	_slide(Vector3.ZERO, delta)
 	_warning.set_fill(minf(done, 1.0))
 	_model.set_boost(1.0 + 1.6 * done)
@@ -208,12 +226,24 @@ func _strike(delta: float) -> void:
 	var clip := _attack.hold_at + _time
 	_hitbox.active = clip >= _attack.active_from and clip <= _attack.active_to
 	_trail.emitting = clip <= _attack.active_to + 0.05
-	_slide(_facing() * _attack.lunge_speed if clip <= _attack.active_to else Vector3.ZERO, delta)
-	if clip > _attack.active_to:
+	_slide(_facing() * _attack.lunge_speed if clip <= _attack.active_to else Vector3.ZERO, delta, LUNGE_GRIP)
+	if clip > _attack.active_to or _attack.lunge_speed > 0.0: # sonst wandert der Fächer mit
 		_warning.hide()
+	if clip > _attack.active_to:
 		_model.set_boost(1.0)
-	if clip >= _attack.clip_end:
+	if _combo_left > 0 and clip >= _attack.active_to + COMBO_GAP and _player.is_alive() and _choose_attack():
+		_combo_left -= 1
+		_windup = stats.combo_windup
+		_enter(State.WINDUP)
+	elif clip >= _attack.clip_end:
 		_enter(State.CHASE)
+
+
+## Richtung dorthin, wo die Figur beim Schlag sein wird, wenn sie so weiterläuft.
+func _aim() -> Vector3:
+	var lead := _windup - _time + _attack.active_from - _attack.hold_at
+	var run := Vector3(_player.velocity.x, 0.0, _player.velocity.z).limit_length(_player.stats.run_speed)
+	return _to_player() + run * lead
 
 
 ## In der Ankündigung bleibt die Ausholbewegung an ihrem höchsten Punkt stehen.
@@ -246,8 +276,8 @@ func _turn_to(direction: Vector3, delta: float) -> void:
 
 
 ## Horizontales Tempo ändern, nie über eine Kante.
-func _slide(goal: Vector3, delta: float) -> void:
-	var flat := Vector3(velocity.x, 0.0, velocity.z).move_toward(goal, FRICTION * delta)
+func _slide(goal: Vector3, delta: float, grip := FRICTION) -> void:
+	var flat := Vector3(velocity.x, 0.0, velocity.z).move_toward(goal, grip * delta)
 	if is_on_floor() and flat.length() > 0.1:
 		var from := global_position + flat.normalized() * 0.7 + Vector3.UP * 0.5
 		var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 1.5, 1)

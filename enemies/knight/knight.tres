@@ -44,13 +44,21 @@ windup = 0.8
 damage = 20
 knockback = 10.0
 reach = 2.5
-cone_angle = 80.0
-min_distance = 3.0
-max_distance = 5.5
-lunge_speed = 13.0
+cone_angle = 36.0
+min_distance = 2.4
+max_distance = 9.0
+lunge_speed = 24.0
 
 [resource]
 script = ExtResource("1")
-max_health = 180
-poise = 60
+max_health = 240
+poise = 80
+walk_speed = 3.4
+run_speed = 9.0
+run_distance = 3.5
+turn_speed = 7.0
+pause_min = 0.2
+pause_max = 0.6
+combo_max = 3
+combo_windup = 0.5
 attacks = Array[ExtResource("2")]([SubResource("slam"), SubResource("sweep"), SubResource("lunge")])
