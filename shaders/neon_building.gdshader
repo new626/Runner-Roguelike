@@ -17,15 +17,16 @@ void vertex() {
 
 void fragment() {
 	vec2 p = vec2(face.x > 0.5 ? world.z : world.x, world.y);
-	vec2 cell = floor(p / vec2(1.5, 2.2));
-	vec2 f = fract(p / vec2(1.5, 2.2));
+	vec2 cell = floor(p / vec2(0.95, 1.55));
+	vec2 f = fract(p / vec2(0.95, 1.55));
 	float pick = hash(cell + floor(seed.xz));
 	vec2 aa = fwidth(p) * 0.8;
 	float window = smoothstep(0.18 - aa.x, 0.18 + aa.x, f.x) * smoothstep(0.82 + aa.x, 0.82 - aa.x, f.x)
 			* smoothstep(0.30 - aa.y, 0.30 + aa.y, f.y) * smoothstep(0.80 + aa.y, 0.80 - aa.y, f.y);
 	vec3 tint = mix(vec3(1.0, 0.55, 0.25), vec3(0.25, 0.75, 1.0), step(0.55, hash(floor(seed.xz) + 3.0)));
-	float lit = step(0.70, pick) * (0.35 + 0.65 * hash(cell + 9.0));
+	float lit = step(0.80, pick) * (0.35 + 0.65 * hash(cell + 9.0));
 	vec3 c = mix(haze, wall, smoothstep(-32.0, 18.0, world.y));
-	if (face.y < 0.5) c += tint * window * lit * 0.75;
+	c *= 0.75 + 0.35 * step(0.06, fract(world.y / 6.2)) * (face.x > 0.5 ? 1.0 : 0.7);
+	if (face.y < 0.5) c += tint * window * (lit * 0.7 + 0.018);
 	ALBEDO = c;
 }

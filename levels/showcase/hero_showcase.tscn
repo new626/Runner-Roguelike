@@ -20,7 +20,7 @@ background_mode = 2
 sky = SubResource("sky")
 ambient_light_source = 2
 ambient_light_color = Color(0.5, 0.48, 0.9, 1)
-ambient_light_energy = 0.38
+ambient_light_energy = 0.45
 glow_enabled = true
 glow_intensity = 0.75
 glow_bloom = 0.04
@@ -44,6 +44,12 @@ shadow_enabled = true
 directional_shadow_max_distance = 30.0
 
 [node name="Hero" parent="." instance=ExtResource("2")]
+
+[node name="Licht" type="OmniLight3D" parent="Hero"]
+position = Vector3(-1.4, 1.9, 1.3)
+light_color = Color(0.45, 0.55, 1, 1)
+light_energy = 2.2
+omni_range = 4.0
 
 [node name="BladeTrail" type="MeshInstance3D" parent="."]
 script = ExtResource("3")

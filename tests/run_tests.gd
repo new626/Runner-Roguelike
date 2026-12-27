@@ -156,6 +156,10 @@ func _test_combo() -> void:
 			Input.action_release("attack")
 		await physics_frame
 	player.hit_landed.disconnect(record)
+	var hero: HeroModel = player.get_node("Visual/Model/Hero")
+	for attack in player.combo:
+		var clip: StringName = PlayerVisual.ATTACKS[attack.animation][0]
+		_check("Held hat die Bewegung %s" % clip, hero.player.has_animation(clip))
 	_check("Kombo trifft einmal pro Schlag: %s" % [hits], str(hits) == str([&"slash_1", &"slash_2", &"finisher"]))
 	_check("Schaden summiert sich", dummy.health == dummy.max_health - 40)
 	_check("Ziel im Rücken bleibt unberührt", behind.health == behind.max_health)

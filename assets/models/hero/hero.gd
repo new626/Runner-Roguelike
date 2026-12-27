@@ -55,6 +55,8 @@ func restart(animation: StringName, blend := 0.12, speed := 1.0, from := 0.0) ->
 ## Eingefrorene Kopien der jetzigen Haltung, z. B. als Nachbilder beim Dash.
 func make_ghosts(material: Material) -> Array[MeshInstance3D]:
 	var ghosts: Array[MeshInstance3D] = []
+	if DisplayServer.get_name() == "headless":  # ohne Grafik lässt sich keine Haltung backen
+		return ghosts
 	for mesh: MeshInstance3D in skeleton.find_children("*", "MeshInstance3D", false, false):
 		var ghost := MeshInstance3D.new()
 		ghost.mesh = mesh.bake_mesh_from_current_skeleton_pose()
