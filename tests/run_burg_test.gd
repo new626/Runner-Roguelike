@@ -48,6 +48,7 @@ func _run() -> void:
 	main.get_node("Ebene1/Ziel").reached.connect(func() -> void: reached[0] = true)
 	var wall_ticks := 0
 	var can_double := false
+	var slid := false
 	var last_z := player.global_position.z
 	Input.action_press("move_forward")
 	for i in 60 * 60:
@@ -61,11 +62,16 @@ func _run() -> void:
 		last_z = player.global_position.z
 		_steer()
 		var state := player.state.name
+		if state != &"Ground":
+			Input.action_release("slide")
+		slid = slid or state == &"Slide"
 		wall_ticks = wall_ticks + 1 if state == &"WallRun" else 0
 		if state == &"WallRun":
 			wall_done = true
 		if state == &"Ground":
-			if not _ground_ahead(0.6):
+			if last_z < -101.0 and last_z > -105.0:
+				Input.action_press("slide")
+			elif not _ground_ahead(0.6):
 				can_double = true
 				await _tap_jump()
 		elif state == &"WallRun" and wall_ticks == 45:
@@ -75,7 +81,7 @@ func _run() -> void:
 				and not (last_z < WALL_START and last_z > WALL_START - 9.0):
 			can_double = false
 			await _tap_jump()
-	var passed: bool = reached[0] and falls[0] == 0
+	var passed: bool = reached[0] and falls[0] == 0 and slid
 	print("ok      Bot schafft die Burg ohne Sturz" if passed else "FEHLER  Bot: Ziel %s, Stürze %d, zuletzt %s" % [reached[0], falls[0], player.global_position])
 	quit(0 if passed and knight_ok else 1)
 

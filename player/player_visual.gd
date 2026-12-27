@@ -45,6 +45,7 @@ func _ready() -> void:
 	_player.landed.connect(_on_landed)
 	_player.attack_started.connect(_on_attack_started)
 	_player.weapon_changed.connect(_show_weapon)
+	_player.slid.connect(_on_slid)
 	_show_weapon(_player.weapons[0])
 
 
@@ -83,6 +84,9 @@ func _update_animation() -> void:
 			_hero.play(&"dash", 0.05, 1.4)
 		&"WallRun":
 			_hero.play(&"wall_run" if _player.wall_side > 0 else &"wall_run_left", 0.12, 1.05)
+		&"Slide":
+			if _one_shot_left <= 0.0:
+				_hero.play(&"slide", 0.1)
 		&"Hurt":
 			_hero.play(&"hit" if _player.is_alive() else &"death", 0.06)
 		&"LevelTurn":
@@ -122,6 +126,11 @@ func _on_landed(fall_speed: float) -> void:
 		_dust.restart()
 	if _player.horizontal_speed() < 0.5:
 		_one_shot(&"land", 0.35, 0.05, 1.5)
+
+
+func _on_slid() -> void:
+	_one_shot(&"slide_start", 0.18, 0.05, 2.5)
+	_dust.restart()
 
 
 func _show_weapon(weapon: WeaponData) -> void:

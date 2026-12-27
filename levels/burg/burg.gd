@@ -3,6 +3,8 @@ extends BurgParts
 ## Start, Rücksetzpunkte, Gegnerplätze und Ziel liegen in burg_level.tscn.
 
 const WIDTH := 6.0
+## Durchlass unter dem Fallgitter. Die Figur ist im Rutschen 0,9 m hoch.
+const SLIDE_GAP := 1.1
 
 
 func _ready() -> void:
@@ -116,11 +118,20 @@ func _gate(z: float) -> void:
 	arch_frame(Vector2(5.0, 8.6), 0.7, 3.5, Vector3(0, 0, z - 1.5), stone_dark)
 	for side: float in [-1.0, 1.0]:
 		blocker(Vector3(9.5, 15, 3), Vector3(side * 7.25, 7.5, z - 1.5))
-	# Hochgezogenes Fallgitter
+	# Halb herabgelassenes Fallgitter: nur im Rutschen kommt man darunter durch.
 	for k in 7:
-		box(Vector3(0.13, 3.0, 0.13), Vector3(-2.25 + k * 0.75, 6.4, z - 1.6), iron)
-	for k in 2:
-		box(Vector3(5.0, 0.13, 0.13), Vector3(0, 5.6 + k * 1.1, z - 1.6), iron)
+		box(Vector3(0.13, 7.5, 0.13), Vector3(-2.25 + k * 0.75, SLIDE_GAP + 3.75, z - 1.6), iron)
+	for k in 6:
+		box(Vector3(5.0, 0.13, 0.13), Vector3(0, SLIDE_GAP + 0.5 + k * 1.2, z - 1.6), iron)
+	box(Vector3(5.0, 0.3, 0.3), Vector3(0, SLIDE_GAP + 0.15, z - 1.6), iron)
+	blocker(Vector3(5.0, 8.0, 0.3), Vector3(0, SLIDE_GAP + 4.0, z - 1.6))
+	rune_band(Vector3(-2.4, SLIDE_GAP + 0.02, z - 1.43), Vector3(2.4, SLIDE_GAP + 0.02, z - 1.43), Vector3.UP, 0.4)
+	var light := OmniLight3D.new()
+	light.position = Vector3(0, 0.6, z - 1.0)
+	light.light_color = RUNE_GREEN
+	light.light_energy = 1.2
+	light.omni_range = 4.0
+	add_child(light)
 	rune_band(Vector3(-6.0, 9.6, z + 0.03), Vector3(6.0, 9.6, z + 0.03), Vector3.UP, 1.1)
 	for side: float in [-1.0, 1.0]:
 		tower(Vector3(side * 9.5, -30, z - 1.5), 3.3, 52, 13)

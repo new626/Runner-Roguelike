@@ -33,6 +33,16 @@ extends Resource
 ## So lange nach dem Abstoßen lenkt die Eingabe nur schwach.
 @export var wall_jump_lock := 0.22
 
+@export_group("Rutschen")
+@export var slide_speed := 14.0
+@export var slide_friction := 7.0
+@export var slide_duration := 0.7
+@export var slide_cooldown := 0.2
+## Unter diesem Tempo startet kein Rutschen.
+@export var slide_min_speed := 5.0
+## Tempo unter einer Decke, wenn der Schwung aufgebraucht ist.
+@export var crawl_speed := 6.0
+
 @export_group("Dash")
 @export var dash_speed := 26.0
 @export var dash_duration := 0.18

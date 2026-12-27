@@ -29,6 +29,12 @@ extends Node3D
 ## Anteil des normalen Abstands, auf den die Kamera im Kampf heranfährt.
 @export_range(0.3, 1.0) var fight_zoom := 0.55
 
+## Kamera beim Rutschen: schnell hinunter, langsam wieder hoch.
+@export var low_focus_height := 0.75
+@export var low_pitch_degrees := -2.0
+@export var low_rate := 16.0
+@export var rise_rate := 3.0
+
 var target: Player
 var yaw := 0.0
 ## 0 bis PI während der Drehung. Daran hängt auch das Tempo der Figur.
@@ -40,17 +46,23 @@ var _run_yaw := 0.0
 var _turn_start := 0.0
 var _tween: Tween
 var _shake := 0.0
+var _low := 0.0
 var _zoom := 1.0
 
 @onready var _pivot: Node3D = $Pivot
 @onready var _arm: SpringArm3D = $Pivot/SpringArm3D
 @onready var _camera: Camera3D = $Pivot/Camera3D
+@onready var _arm_pitch := _arm.rotation.x
 
 
 func _physics_process(delta: float) -> void:
 	if not target:
 		return
-	var goal := target.global_position + Vector3.UP * focus_height
+	# Beim Rutschen flach hinterher, damit auch die Kamera unter der Kante durchpasst.
+	var rate := low_rate if target.is_low else rise_rate
+	_low = lerpf(_low, float(target.is_low), 1.0 - exp(-rate * delta))
+	_arm.rotation.x = lerpf(_arm_pitch, deg_to_rad(low_pitch_degrees), _low)
+	var goal := target.global_position + Vector3.UP * lerpf(focus_height, low_focus_height, _low)
 	var weight := 1.0 - exp(-follow_rate * delta)
 	global_position.x = lerpf(global_position.x, goal.x, weight)
 	global_position.z = lerpf(global_position.z, goal.z, weight)
@@ -114,6 +126,8 @@ func snap_to_target(new_yaw: float) -> void:
 		_tween.kill()
 	is_turning = false
 	_zoom = 1.0
+	_low = 0.0
+	_arm.rotation.x = _arm_pitch
 	yaw = new_yaw
 	_run_yaw = new_yaw
 	global_position = target.global_position + Vector3.UP * focus_height

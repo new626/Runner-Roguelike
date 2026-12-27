@@ -4,7 +4,7 @@ extends CanvasLayer
 const STATE_NAMES := {
 	&"Ground": "Boden", &"Air": "Luft", &"Dash": "Dash",
 	&"Attack": "Angriff", &"LevelTurn": "Ebenenwechsel",
-	&"WallRun": "Wallrun", &"Hurt": "Getroffen",
+	&"WallRun": "Wallrun", &"Hurt": "Getroffen", &"Slide": "Rutschen",
 }
 const COMBO_TIMEOUT := 1.5
 

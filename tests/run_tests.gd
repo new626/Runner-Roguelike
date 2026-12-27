@@ -30,6 +30,7 @@ func _run() -> void:
 	await _test_attack_cancel()
 	await _test_attack_stops_at_edge()
 	await _test_wall_run()
+	await _test_slide()
 	await _test_whole_course()
 	await _test_enemy_models()
 	main.queue_free()
@@ -282,6 +283,58 @@ func _test_wall_run() -> void:
 		_release_all()
 
 
+func _test_slide() -> void:
+	main.start_at(1)
+	# Balken quer über die Bahn, 1,1 m Durchlass, 9 m tief.
+	var beam := CSGBox3D.new()
+	beam.size = Vector3(9, 4, 9)
+	beam.position = Vector3(0, 3.1, -7.5)
+	beam.use_collision = true
+	main.add_child(beam)
+
+	await _place(Vector3(0, 0, 4))
+	Input.action_press("move_forward")
+	await _ticks(60)
+	_check("Laufen passt nicht unter den Balken", player.global_position.z > -3.0)
+
+	await _place(Vector3(0, 0, 6))
+	Input.action_press("move_forward")
+	while player.global_position.z > 0.0:
+		await physics_frame
+	await _tap("slide")
+	_check("Rutschen startet", player.state.name == &"Slide")
+	await _ticks(20)
+	await _tap("jump")
+	_check("Unter dem Balken kein Sprung", player.state.name == &"Slide" and player.is_on_floor())
+	player.take_hit(1, Vector3.ZERO, 0.0)
+	await _ticks(2)
+	_check("Treffer unter dem Balken: bleibt unten", player.state.name == &"Hurt" and player.is_low)
+	await _ticks(25)
+	_check("Danach geht es geduckt weiter", player.state.name == &"Slide" and not player.can_stand())
+	for i in 180:
+		await physics_frame
+		if player.state.name == &"Ground" and not player.is_low:
+			break
+	_check("Kommt hinten heraus und steht auf", not player.is_low and player.global_position.z < -12.0)
+	beam.queue_free()
+
+	await _place(Vector3(0, 0, 6))
+	Input.action_press("move_forward")
+	await _ticks(20)
+	await _tap("slide")
+	var start := player.global_position.z
+	while player.state.name == &"Slide":
+		await physics_frame
+	var distance := start - player.global_position.z
+	_check("Rutsch-Weite %.1f m" % distance, distance > 6.5 and distance < 10.0)
+	await _ticks(15)
+	await _tap("slide")
+	await _ticks(5)
+	await _tap("jump")
+	_check("Sprung aus dem Rutschen", player.state.name == &"Air" and player.velocity.y > 5.0)
+	_release_all()
+
+
 ## Ein Bot läuft die ganze Strecke. Beweist, dass jede Lücke schaffbar ist.
 func _test_whole_course() -> void:
 	main.restart()
@@ -377,7 +430,7 @@ func _tap(action: String, hold := 2) -> void:
 
 
 func _release_all() -> void:
-	for action in ["move_forward", "move_back", "move_left", "move_right", "jump", "dash", "attack"]:
+	for action in ["move_forward", "move_back", "move_left", "move_right", "jump", "dash", "attack", "slide"]:
 		Input.action_release(action)
 
 

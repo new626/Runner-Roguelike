@@ -8,6 +8,7 @@ signal hit_landed(attack: AttackData)
 signal weapon_changed(weapon: WeaponData)
 signal jumped(is_double: bool)
 signal landed(fall_speed: float)
+signal slid
 signal hurt(damage: int)
 ## Die Sterbebewegung ist vorbei, jetzt darf neu gestartet werden.
 signal died
@@ -19,6 +20,8 @@ const MAX_HEALTH := 100
 const HURT_PROTECTION := 0.9
 ## Abstand von der Körpermitte, in dem eine Wand zum Wallrun reicht.
 const WALL_REACH := 0.85
+const STAND_HEIGHT := 1.8
+const LOW_HEIGHT := 0.9
 const LOCK_ON_RANGE := 5.5
 const LOCK_ON_CONE := 60.0
 ## "Weicher" Lock-on: höchstens so viel Grad wird ein Schlag korrigiert.
@@ -45,6 +48,10 @@ var invulnerable_left := 0.0
 var air_jumps_left := 0
 var air_dashes_left := 0
 var wall_jump_lock_left := 0.0
+var slide_buffer_left := 0.0
+var slide_cooldown_left := 0.0
+## Flache Kollision. Bleibt nach dem Rutschen, bis über der Figur Platz ist.
+var is_low := false
 ## Wand beim Wallrun: -1 links, 1 rechts, 0 keine.
 var wall_side := 0
 ## Zuletzt benutzte Wand. Dieselbe zählt erst nach einer Landung wieder.
@@ -57,6 +64,7 @@ var _switch_queued := false
 
 @onready var hitbox: ConeHitbox = $Visual/ConeHitbox
 @onready var _visual: Node3D = $Visual
+@onready var _shape: CollisionShape3D = $Shape
 @onready var _states: Node = $States
 @onready var _animation: AnimationPlayer = $AnimationPlayer
 
@@ -78,6 +86,8 @@ func _physics_process(delta: float) -> void:
 		_animation.speed_scale = 1.0
 
 	_try_switch_weapon()
+	if is_low and state.name != &"Slide" and can_stand():
+		_set_height(STAND_HEIGHT)
 	state.tick(delta)
 	var was_airborne := not is_on_floor()
 	var fall_speed := -velocity.y
@@ -128,6 +138,8 @@ func respawn(at: Transform3D) -> void:
 	jump_buffer_left = 0.0
 	attack_buffer_left = 0.0
 	dash_buffer_left = 0.0
+	slide_buffer_left = 0.0
+	_set_height(STAND_HEIGHT)
 	_switch_queued = false
 	global_position = at.origin
 	facing_yaw = at.basis.get_euler().y
@@ -222,6 +234,36 @@ func try_dash() -> bool:
 	dash_buffer_left = 0.0
 	change_state(&"Dash")
 	return true
+
+
+func try_slide() -> bool:
+	if slide_buffer_left <= 0.0 or slide_cooldown_left > 0.0 or horizontal_speed() < stats.slide_min_speed:
+		return false
+	change_state(&"Slide")
+	slid.emit()
+	return true
+
+
+func crouch() -> void:
+	_set_height(LOW_HEIGHT)
+
+
+## Ob über der Figur genug Platz zum Aufstehen ist.
+func can_stand() -> bool:
+	var shape := CapsuleShape3D.new()
+	shape.radius = 0.35
+	shape.height = STAND_HEIGHT - 0.1
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.transform.origin = global_position + Vector3.UP * (STAND_HEIGHT * 0.5 + 0.05)
+	query.collision_mask = 1
+	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+
+func _set_height(height: float) -> void:
+	is_low = height < STAND_HEIGHT
+	_shape.shape.height = height
+	_shape.position.y = height * 0.5
 
 
 func try_attack() -> bool:
@@ -378,6 +420,8 @@ func _read_buttons() -> void:
 		attack_buffer_left = ATTACK_BUFFER
 	if Input.is_action_just_pressed(&"dash"):
 		dash_buffer_left = stats.jump_buffer
+	if Input.is_action_just_pressed(&"slide"):
+		slide_buffer_left = stats.jump_buffer
 	if Input.is_action_just_pressed(&"switch_weapon") and is_alive():
 		_switch_queued = true
 
@@ -390,3 +434,5 @@ func _tick_timers(delta: float) -> void:
 	dash_cooldown_left -= delta
 	invulnerable_left -= delta
 	wall_jump_lock_left -= delta
+	slide_buffer_left -= delta
+	slide_cooldown_left -= delta

@@ -64,7 +64,7 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 24.0
-offset_top = -205.0
+offset_top = -230.0
 offset_right = 328.0
 offset_bottom = -24.0
 grow_vertical = 0
@@ -74,6 +74,7 @@ theme_override_constants/outline_size = 8
 text = "WASD  Laufen
 Leertaste  Sprung, Doppelsprung, Absprung von der Wand
 Shift / rechte Maustaste  Dash
+Strg / C  Rutschen
 Linke Maustaste / J  Angriff
 Q  Waffe wechseln
 1 2 3  Ebene wählen   R  Neustart

@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://player/states/dash_state.gd" id="11_s7qer"]
 [ext_resource type="Script" path="res://player/states/attack_state.gd" id="12_g4c7l"]
 [ext_resource type="Script" path="res://player/states/level_turn_state.gd" id="13_knn7v"]
+[ext_resource type="Script" path="res://player/states/slide_state.gd" id="18_slide"]
 [ext_resource type="Script" path="res://player/states/wall_run_state.gd" id="17_wall"]
 [ext_resource type="Script" path="res://player/states/hurt_state.gd" id="18_hurt"]
 [ext_resource type="PackedScene" path="res://assets/models/veyra/veyra.tscn" id="14_hero"]
@@ -322,6 +323,9 @@ script = ExtResource("11_s7qer")
 
 [node name="Attack" type="Node" parent="States" unique_id=1240097778]
 script = ExtResource("12_g4c7l")
+
+[node name="Slide" type="Node" parent="States"]
+script = ExtResource("18_slide")
 
 [node name="WallRun" type="Node" parent="States"]
 script = ExtResource("17_wall")
