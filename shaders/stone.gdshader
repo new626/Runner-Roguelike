@@ -1,4 +1,4 @@
-// Gemauerter Stein oder Schindeln im Anime-Look: Blöcke aus Weltkoordinaten, dunkle Fugen, drei Lichtstufen.
+// Stein im Anime-Look mit drei Lichtstufen: gemalte Texturen in Weltkoordinaten oder, bei painted = 0, gerechnete Blöcke mit Fugen.
 shader_type spatial;
 uniform vec3 base : source_color = vec3(0.30, 0.31, 0.38);
 uniform vec3 shade : source_color = vec3(0.33, 0.32, 0.47);
@@ -7,6 +7,10 @@ uniform float seam_width = 0.035;
 uniform float variation = 0.30;
 uniform float moss = 0.35;
 uniform vec3 moss_color : source_color = vec3(0.17, 0.24, 0.17);
+uniform float painted : hint_range(0.0, 1.0) = 0.0;
+uniform sampler2D wall_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D floor_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform float tile_size = 5.0; // Meter je Kachel
 varying vec3 world;
 varying vec3 world_normal;
 
@@ -43,6 +47,14 @@ void fragment() {
 	vec3 c = base * (1.0 + variation * tone + 0.16 * brush);
 	c *= mix(1.0, 1.28, (1.0 - smoothstep(0.03, 0.07, abs(size.y * (1.0 - f.y) - seam_width - 0.05))) * step(a.y, 0.75) * (1.0 - seam));
 	float green = smoothstep(0.52, 0.60, noise(p * 0.55) * 0.75 + noise(p * 2.3) * 0.25) * moss;
+	if (painted > 0.0) {
+		vec2 uv = vec2(p.x, a.y > 0.75 ? p.y : -p.y) / tile_size;
+		vec3 paint = a.y > 0.75 ? texture(floor_tex, uv).rgb : texture(wall_tex, uv).rgb;
+		// Geteilt durch den Mittelwert der Textur, damit base den Farbton bestimmt.
+		vec3 middle = a.y > 0.75 ? textureLod(floor_tex, uv, 12.0).rgb : textureLod(wall_tex, uv, 12.0).rgb;
+		c = mix(c, base * paint / max(middle, vec3(0.02)) * (1.0 + 0.2 * brush), painted);
+		seam *= 1.0 - painted;
+	}
 	c = mix(c, moss_color * (0.8 + 0.5 * brush), green);
 	ALBEDO = c * (1.0 - 0.72 * seam);
 	ROUGHNESS = 0.8; // unter 1 heißt für ink_lines.gdshader: hier Konturen ziehen
