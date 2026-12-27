@@ -473,22 +473,31 @@ class Hero:
                 hips[:, 1] = home[1]
             if clip.startswith("slide"):  # Hosenboden auf den Boden statt hinein
                 hips[:, 1] = np.maximum(hips[:, 1], 0.12)
-            for b in fingers:  # das Katana bleibt in jedem Clip in der Hand
-                rots[b] = np.repeat(hold[b][:1], len(t), 0)
-            ti = w.acc(t.astype("f4"), minmax=True)
-            sam, cha = [], []
+            clips = [(name, rots, hips)]
+            if name == "wall_run":  # der Clip hat die Wand rechts, das Spiegelbild links
+                swap = {b: b.replace("_L_", "_#_").replace("_R_", "_L_").replace("_#_", "_R_") for b in rots}
+                clips.append(("wall_run_left", {b: rots[swap[b]] * [1, -1, -1, 1] for b in rots}, hips * [-1, 1, 1]))
+            for name, rots, hips in clips:
+                self.clip(name + ("-loop" if mode == "loop" else ""), t, rots, hips, hold, fingers)
 
-            def add(bone, kind, v):
-                if np.ptp(v, axis=0).max() < 1e-5:
-                    sam.append({"input": w.acc(t[:1].astype("f4"), minmax=True), "output": w.acc(v[:1].astype("f4"))})
-                else:
-                    sam.append({"input": ti, "output": w.acc(v.astype("f4"))})
-                cha.append({"sampler": len(sam) - 1, "target": {"node": self.idx[bone], "path": kind}})
+    def clip(self, name, t, rots, hips, hold, fingers):
+        w = self.w
+        for b in fingers:  # das Katana bleibt in jedem Clip in der Hand
+            rots[b] = np.repeat(hold[b][:1], len(t), 0)
+        ti = w.acc(t.astype("f4"), minmax=True)
+        sam, cha = [], []
 
-            for b, v in rots.items():
-                add(b, "rotation", v)
-            add("J_Bip_C_Hips", "translation", hips - self.pos[self.parents["J_Bip_C_Hips"]])
-            w.j["animations"].append({"name": name + ("-loop" if mode == "loop" else ""), "samplers": sam, "channels": cha})
+        def add(bone, kind, v):
+            if np.ptp(v, axis=0).max() < 1e-5:
+                sam.append({"input": w.acc(t[:1].astype("f4"), minmax=True), "output": w.acc(v[:1].astype("f4"))})
+            else:
+                sam.append({"input": ti, "output": w.acc(v.astype("f4"))})
+            cha.append({"sampler": len(sam) - 1, "target": {"node": self.idx[bone], "path": kind}})
+
+        for b, v in rots.items():
+            add(b, "rotation", v)
+        add("J_Bip_C_Hips", "translation", hips - self.pos[self.parents["J_Bip_C_Hips"]])
+        w.j["animations"].append({"name": name, "samplers": sam, "channels": cha})
 
     def save(self, out):
         ibm = np.tile(np.eye(4, dtype="f4"), (len(self.joints), 1, 1))
