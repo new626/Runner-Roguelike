@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Runner Roguelike"
-run/main_scene="res://main.tscn"
+run/main_scene="res://levels/burg/burg.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 
 [display]

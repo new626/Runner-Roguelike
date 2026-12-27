@@ -5,4 +5,4 @@
 - Welt: im Runenturm, gotische Dark Fantasy mit wenig Neon, keine moderne Stadt. Burg, Kerker, Untergrund, später auch Sumpf und Wüste.
 - Leuchtfarben: Grün hilft (Absprungkanten, Wallrun-Wände), Rot tut weh, Magenta ist Verderbnis, Gold ist selten. Cyan gehört nur der Heldin.
 - Wallrun-Wände sind heller als der übrige Stein, damit sich die Figur abhebt.
-- `burg/burg_parts.gd` ist der Baukasten für Burgteile, `burg/burg_demo.tscn` die Stilprobe dazu.
+- `burg/burg_parts.gd` ist der Baukasten für Burgteile, `burg/burg.tscn` das spielbare Level und Startszene. `main.tscn` bleibt die Greybox-Teststrecke.

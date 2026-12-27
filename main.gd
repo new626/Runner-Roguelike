@@ -48,7 +48,10 @@ func restart() -> void:
 
 
 func start_at(level: int) -> void:
-	_checkpoint = get_node("Ebene%d/Start" % level)
+	var start: Checkpoint = get_node_or_null("Ebene%d/Start" % level)
+	if not start:
+		return
+	_checkpoint = start
 	hud.show_message("")
 	_respawn()
 

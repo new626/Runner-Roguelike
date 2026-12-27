@@ -1,15 +1,21 @@
 extends BurgParts
-## Stilprobe Burg: Wehrgang, Lücke, Wandlauf am Turm und Brücke zum Tor. Ansehen: Szene öffnen und F6.
+## Burg: Wehrgang mit Lücke, Wandlauf am Turm, gebrochene Brücke, Tor und Hof als Arena.
+## Start, Rücksetzpunkte, Gegnerplätze und Ziel liegen in burg_level.tscn.
 
 const WIDTH := 6.0
 
 
 func _ready() -> void:
 	seed(11)
-	_rampart(12.0, -34.0)
+	_rampart(34.0, 3.0)
+	_rampart(-4.5, -34.0)
+	_broken_edge(-4.5, 1.0)
 	_tower_with_wall_run()
-	_bridge(-62.0, -104.0)
+	_bridge(-55.0, -80.0)
+	_broken_edge(-80.0, -1.0)
+	_bridge(-88.0, -104.0)
 	_gate(-104.0)
+	_courtyard(-107.0, -136.0)
 	_surroundings()
 
 
@@ -20,12 +26,13 @@ func _rampart(from: float, to: float) -> void:
 	box(Vector3(WIDTH - 0.6, 40, from - to - 0.6), Vector3(0, -21.4, middle), stone)
 	for side: float in [-1.0, 1.0]:
 		var x := side * (WIDTH * 0.5 + 0.12)
-		box(Vector3(0.55, 0.55, from - to), Vector3(x, 0.27, middle), stone_dark, true)
+		box(Vector3(0.55, 0.55, from - to), Vector3(x, 0.27, middle), stone_dark)
+		blocker(Vector3(0.55, 0.9, from - to), Vector3(x, 0.45, middle))
 		var z := from - 0.8
 		while z > to + 1.0:
 			if randf() < 0.86:
 				var height := randf_range(0.9, 1.15) if randf() < 0.75 else randf_range(0.35, 0.6)
-				box(Vector3(0.6, height, 1.25), Vector3(x, 0.55 + height * 0.5, z), stone, true)
+				box(Vector3(0.6, height, 1.25), Vector3(x, 0.55 + height * 0.5, z), stone)
 				if height > 0.8:
 					box(Vector3(0.78, 0.16, 1.42), Vector3(x, 0.55 + height, z), stone_dark)
 			z -= 2.15
@@ -33,10 +40,12 @@ func _rampart(from: float, to: float) -> void:
 		while z > to:
 			column(0.9, 0.55, 1.9, Vector3(side * (WIDTH * 0.5 + 0.2), -3.0, z), stone_dark, 4)
 			z -= 5.4
-	for z: float in [4.0, -9.5, -23.0]:
+	var pillar := from - 4.0
+	while pillar > to + 3.0:
 		for side: float in [-1.0, 1.0]:
-			box(Vector3(0.75, 2.5, 0.75), Vector3(side * 3.15, 1.25, z), stone_dark, true)
-			torch(Vector3(side * 3.15, 2.95, z))
+			box(Vector3(0.75, 2.5, 0.75), Vector3(side * 3.15, 1.25, pillar), stone_dark)
+			torch(Vector3(side * 3.15, 2.95, pillar))
+		pillar -= 13.5
 	_broken_edge(to, -1.0)
 
 
@@ -58,24 +67,24 @@ func _broken_edge(z: float, direction: float) -> void:
 
 func _tower_with_wall_run() -> void:
 	var face := 3.1
-	box(Vector3(9, 60, 18), Vector3(face + 4.5, -14, -50), stone, true)
-	for z: float in [-41.6, -58.4]:
+	box(Vector3(9, 60, 21), Vector3(face + 4.5, -14, -48.5), stone, true)
+	for z: float in [-38.6, -58.4]:
 		box(Vector3(1.0, 60, 1.6), Vector3(face + 0.2, -14, z), stone_dark)
-	box(Vector3(10.4, 0.9, 19.4), Vector3(face + 4.5, 15.6, -50), stone_dark)
-	box(Vector3(10.0, 1.6, 19.0), Vector3(face + 4.5, 16.6, -50), stone)
-	for corner: Vector2 in [Vector2(0.2, -41.5), Vector2(0.2, -58.5), Vector2(9, -41.5), Vector2(9, -58.5)]:
+	box(Vector3(10.4, 0.9, 22.4), Vector3(face + 4.5, 15.6, -48.5), stone_dark)
+	box(Vector3(10.0, 1.6, 22.0), Vector3(face + 4.5, 16.6, -48.5), stone)
+	for corner: Vector2 in [Vector2(0.2, -38.5), Vector2(0.2, -58.5), Vector2(9, -38.5), Vector2(9, -58.5)]:
 		column(1.1, 1.1, 4.0, Vector3(face + corner.x, 15.0, corner.y), stone)
 		column(1.6, 0.0, 6.5, Vector3(face + corner.x, 19.0, corner.y), slate)
-	column(7.4, 0.0, 17.0, Vector3(face + 4.8, 17.4, -50), slate, 4)
+	column(7.4, 0.0, 17.0, Vector3(face + 4.8, 17.4, -48.5), slate, 4)
 	# Heller als der übrige Stein, damit sich die Figur beim Wandlauf abhebt.
-	box(Vector3(0.3, 5.2, 15.2), Vector3(face + 0.1, 1.9, -50), stone_light)
-	rune_band(Vector3(face - 0.08, 0.15, -42.6), Vector3(face - 0.08, 0.15, -57.4), Vector3.UP, 0.85)
-	for z: float in [-45.5, -50.0, -54.5]:
+	box(Vector3(0.3, 5.2, 18.2), Vector3(face + 0.1, 1.9, -48.5), stone_light)
+	rune_band(Vector3(face - 0.08, 0.15, -39.6), Vector3(face - 0.08, 0.15, -57.4), Vector3.UP, 0.85)
+	for z: float in [-43.0, -48.5, -54.0]:
 		window(Vector2(1.5, 4.4), Vector3(face, 5.0, z), -PI * 0.5, Color(1.0, 0.50, 0.18), 1.2)
-	for z: float in [-47.75, -52.25]:
+	for z: float in [-45.75, -51.25]:
 		banner(Vector3(face - 0.25, 10.8, z), Vector2(1.5, 5.6), -PI * 0.5)
 	var light := OmniLight3D.new()
-	light.position = Vector3(face - 0.9, 1.0, -50)
+	light.position = Vector3(face - 0.9, 1.0, -48.5)
 	light.light_color = RUNE_GREEN
 	light.light_energy = 1.6
 	light.omni_range = 9.0
@@ -86,53 +95,95 @@ func _bridge(from: float, to: float) -> void:
 	var middle := (from + to) * 0.5
 	box(Vector3(WIDTH, 1.0, from - to), Vector3(0, -0.5, middle), stone, true)
 	_broken_edge(from, 1.0)
-	var span := (from - to) / 4.0
-	for k in 4:
+	var arches := roundi((from - to) / 9.0)
+	var span := (from - to) / arches
+	for k in arches:
 		var z := from - span * (k + 0.5)
 		arch_wall(Vector3(span, 13, WIDTH - 0.8), Vector2(span * 0.72, 11.5), Vector3(0, -14, z), stone_dark, PI * 0.5)
 		box(Vector3(WIDTH, 40, span * 0.26), Vector3(0, -33, z - span * 0.5), stone_dark)
 	for side: float in [-1.0, 1.0]:
 		box(Vector3(0.45, 0.9, from - to), Vector3(side * 3.0, 0.45, middle), stone, true)
 		box(Vector3(0.65, 0.16, from - to), Vector3(side * 3.0, 0.95, middle), stone_dark)
-		for k in 4:
+		for k in arches:
 			var z := from - 4.0 - k * span
-			box(Vector3(0.95, 2.1, 0.95), Vector3(side * 3.05, 1.05, z), stone_dark, true)
+			box(Vector3(0.95, 2.1, 0.95), Vector3(side * 3.05, 1.05, z), stone_dark)
 			torch(Vector3(side * 3.05, 2.5, z), k % 2 == 1)
 
 
 func _gate(z: float) -> void:
 	arch_wall(Vector3(17, 15, 3), Vector2(5.0, 8.6), Vector3(0, 0, z - 1.5), stone)
 	arch_frame(Vector2(5.0, 8.6), 0.7, 3.5, Vector3(0, 0, z - 1.5), stone_dark)
-	slab(arch(5.0, 8.6), 0.1, Vector3(0, 0, z - 2.8), glow(Color(0.03, 0.16, 0.11), 1.0))
+	for side: float in [-1.0, 1.0]:
+		blocker(Vector3(9.5, 15, 3), Vector3(side * 7.25, 7.5, z - 1.5))
+	# Hochgezogenes Fallgitter
 	for k in 7:
-		box(Vector3(0.13, 8.4, 0.13), Vector3(-2.25 + k * 0.75, 6.0, z - 1.6), iron)
-	for k in 5:
-		box(Vector3(5.0, 0.13, 0.13), Vector3(0, 2.5 + k * 1.1, z - 1.6), iron)
+		box(Vector3(0.13, 3.0, 0.13), Vector3(-2.25 + k * 0.75, 6.4, z - 1.6), iron)
+	for k in 2:
+		box(Vector3(5.0, 0.13, 0.13), Vector3(0, 5.6 + k * 1.1, z - 1.6), iron)
 	rune_band(Vector3(-6.0, 9.6, z + 0.03), Vector3(6.0, 9.6, z + 0.03), Vector3.UP, 1.1)
 	for side: float in [-1.0, 1.0]:
 		tower(Vector3(side * 9.5, -30, z - 1.5), 3.3, 52, 13)
 		banner(Vector3(side * 4.9, 8.6, z + 0.15), Vector2(1.7, 5.4), 0.0)
 	for k in 9:
 		box(Vector3(1.1, 1.3, 1.2), Vector3(-6.4 + k * 1.6, 15.6, z - 0.4), stone)
-	# Bergfried hinter dem Tor
-	box(Vector3(20, 60, 16), Vector3(0, -4, z - 24), stone)
-	column(15.5, 0.0, 24, Vector3(0, 26, z - 24), slate, 4)
-	window(Vector2(3.6, 9.0), Vector3(0, 13.5, z - 15.9), 0.0, Color(0.95, 0.30, 0.22), 1.1)
+
+
+## Hof hinter dem Tor: ebene Arena mit Arkaden, dahinter der Bergfried.
+func _courtyard(from: float, to: float) -> void:
+	var half := 12.0
+	var middle := (from + to) * 0.5
+	box(Vector3(half * 2.0 + 2.0, 1.0, from - to + 6.0), Vector3(0, -0.5, middle + 3.0), stone, true)
+	box(Vector3(half * 2.0 + 2.0, 40, from - to), Vector3(0, -21, middle), stone_dark)
 	for side: float in [-1.0, 1.0]:
-		window(Vector2(1.8, 6.0), Vector3(side * 5.2, 14.0, z - 15.9), 0.0, Color(1.0, 0.55, 0.2), 1.1)
-		tower(Vector3(side * 11, -30, z - 18), 2.6, 68, 15)
+		var x := side * (half + 0.5)
+		var bay := (from - to) / 4.0
+		blocker(Vector3(1.0, 9.0, from - to), Vector3(x, 4.5, middle))
+		box(Vector3(0.6, 9.0, from - to), Vector3(x + side * 0.4, 4.5, middle), stone)
+		for k in 4:
+			var z := from - bay * (k + 0.5)
+			arch_wall(Vector3(bay, 6.4, 0.7), Vector2(bay * 0.66, 5.2), Vector3(x - side * 0.2, 0, z), stone_light, PI * 0.5)
+			box(Vector3(0.5, 7.0, 0.8), Vector3(x - side * 0.55, 3.5, z - bay * 0.5), stone_dark)
+			if k < 3:
+				torch(Vector3(x - side * 1.0, 3.2, z - bay * 0.5), k != 1)
+			if k % 2:
+				banner(Vector3(x - side * 0.62, 8.6, z), Vector2(1.6, 2.4), PI * 0.5)
+		var top := from - 1.0
+		while top > to:
+			box(Vector3(1.1, 1.1, 1.2), Vector3(x, 9.5, top), stone)
+			top -= 2.1
+	rune_circle(Vector3(0, 0.02, middle), 5.0, Color(1.0, 0.08, 0.55))
+	var light := OmniLight3D.new()
+	light.position = Vector3(0, 1.2, middle)
+	light.light_color = Color(1.0, 0.15, 0.6)
+	light.light_energy = 0.9
+	light.omni_range = 9.0
+	add_child(light)
+	_keep(to)
+
+
+func _keep(z: float) -> void:
+	box(Vector3(26, 60, 16), Vector3(0, -4, z - 8.0), stone, true)
+	column(18.5, 0.0, 26, Vector3(0, 26, z - 8.0), slate, 4)
+	arch_frame(Vector2(3.4, 5.4), 0.6, 0.9, Vector3(0, 0, z), stone_dark)
+	slab(arch(3.4, 5.4), 0.1, Vector3(0, 0, z + 0.08), glow(Color(0.02, 0.32, 0.10), 1.0))
+	rune_band(Vector3(-2.6, 7.0, z + 0.05), Vector3(2.6, 7.0, z + 0.05), Vector3.UP, 0.8)
+	window(Vector2(3.6, 9.0), Vector3(0, 13.5, z + 0.1), 0.0, Color(0.95, 0.30, 0.22), 1.1)
+	for side: float in [-1.0, 1.0]:
+		window(Vector2(1.8, 6.0), Vector3(side * 5.2, 14.0, z + 0.1), 0.0, Color(1.0, 0.55, 0.2), 1.1)
+		torch(Vector3(side * 3.2, 3.2, z + 0.5))
+		tower(Vector3(side * 13.5, -30, z - 2.0), 3.0, 68, 15)
 
 
 func _surroundings() -> void:
 	# x, z, Radius, Höhe über dem Nebel, Dachhöhe
 	for t: Array in [[-13, -22, 2.8, 9, 10], [-19, -52, 4.2, 20, 15], [-30, -84, 5.0, 30, 19], [22, -20, 3.6, 13, 12],
-			[30, -78, 5.2, 27, 18], [-46, -40, 5.5, 20, 18], [44, -112, 6.0, 40, 22], [-52, -128, 7.0, 50, 26],
-			[16, 6, 3.0, 11, 11], [-17, 8, 3.4, 13, 12]]:
+			[30, -78, 5.2, 27, 18], [-46, -40, 5.5, 20, 18], [48, -112, 6.0, 40, 22], [-52, -128, 7.0, 50, 26],
+			[16, 6, 3.0, 11, 11], [-17, 8, 3.4, 13, 12], [15, 32, 3.2, 14, 12], [-26, 36, 4.0, 20, 15]]:
 		tower(Vector3(t[0], -40, t[1]), t[2], 40 + t[3], t[4])
 	# Dächer der Unterstadt, die aus dem Nebel ragen
-	for i in 70:
+	for i in 84:
 		var side := -1.0 if i % 2 else 1.0
-		var at := Vector3(side * randf_range(12, 62), randf_range(-24, -15), randf_range(12, -130))
+		var at := Vector3(side * randf_range(12, 62), randf_range(-24, -15), randf_range(40, -130))
 		var size := Vector3(randf_range(5, 9), 14, randf_range(6, 12))
 		box(size, at - Vector3(0, 7, 0), stone_dark)
 		var w := size.x * 0.62

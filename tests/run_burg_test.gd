@@ -1,0 +1,77 @@
+extends SceneTree
+## Ein Bot läuft die Burg über echte Eingaben vom Start bis zum Ziel.
+## godot --headless --fixed-fps 60 --path . --script tests/run_burg_test.gd
+
+const WALL_START := -34.0
+
+var player: Player
+var wall_done := false
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var main: Node3D = load("res://levels/burg/burg.tscn").instantiate()
+	root.add_child(main)
+	player = main.player
+	for spawn: Node in get_nodes_in_group("enemy_spawns"):
+		spawn.queue_free()  # hier geht es nur um den Weg
+	var reached := [false]
+	var falls := [0]
+	main.get_node("Ebene1/Ziel").reached.connect(func() -> void: reached[0] = true)
+	var wall_ticks := 0
+	var can_double := false
+	var last_z := player.global_position.z
+	Input.action_press("move_forward")
+	for i in 60 * 60:
+		await physics_frame
+		if reached[0]:
+			break
+		if player.global_position.z > last_z + 3.0:
+			falls[0] += 1
+			wall_done = false
+			print("Sturz bei z = %.1f" % last_z)
+		last_z = player.global_position.z
+		_steer()
+		var state := player.state.name
+		wall_ticks = wall_ticks + 1 if state == &"WallRun" else 0
+		if state == &"WallRun":
+			wall_done = true
+		if state == &"Ground":
+			if not _ground_ahead(0.6):
+				can_double = true
+				await _tap_jump()
+		elif state == &"WallRun" and wall_ticks == 45:
+			can_double = true
+			await _tap_jump()
+		elif state == &"Air" and can_double and player.velocity.y < -7.0 and not _ground_ahead(0.0) \
+				and not (last_z < WALL_START and last_z > WALL_START - 9.0):
+			can_double = false
+			await _tap_jump()
+	var passed: bool = reached[0] and falls[0] == 0
+	print("ok      Bot schafft die Burg ohne Sturz" if passed else "FEHLER  Bot: Ziel %s, Stürze %d, zuletzt %s" % [reached[0], falls[0], player.global_position])
+	quit(0 if passed else 1)
+
+
+func _steer() -> void:
+	var z := player.global_position.z
+	var offset := (2.5 if z < WALL_START + 6.0 and not wall_done else 0.0) - player.global_position.x
+	Input.action_release("move_left")
+	Input.action_release("move_right")
+	if absf(offset) > 0.3:
+		Input.action_press("move_right" if offset > 0.0 else "move_left")
+
+
+func _ground_ahead(distance: float) -> bool:
+	var from := player.global_position + Vector3(0, 0.5, -distance)
+	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 5.0, 1)
+	return not player.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+func _tap_jump() -> void:
+	Input.action_press("jump")
+	for i in 12:
+		await physics_frame
+	Input.action_release("jump")

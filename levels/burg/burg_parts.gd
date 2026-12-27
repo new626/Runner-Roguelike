@@ -20,13 +20,20 @@ func box(size: Vector3, at: Vector3, material: Material, solid := false) -> Mesh
 	mesh.size = size
 	var instance := _add(mesh, at, material)
 	if solid:
-		var body := StaticBody3D.new()
-		var shape := CollisionShape3D.new()
-		shape.shape = BoxShape3D.new()
-		shape.shape.size = size
-		body.add_child(shape)
-		instance.add_child(body)
+		blocker(size, at)
 	return instance
+
+
+## Unsichtbare Kollision. Deko bekommt keine eigene, damit niemand an Kanten hängen bleibt.
+func blocker(size: Vector3, at: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.position = at
+	body.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	shape.shape.size = size
+	body.add_child(shape)
+	add_child(body)
 
 
 ## Kegelstumpf mit flachen Seiten. top = 0 ergibt ein spitzes Dach.
@@ -153,8 +160,8 @@ func torch(at: Vector3, lit := true) -> void:
 	if lit:
 		var light := OmniLight3D.new()
 		light.position = at + Vector3(0, 0.4, 0)
-		light.light_color = Color(1.0, 0.52, 0.22)
-		light.light_energy = 3.8
+		light.light_color = Color(1.0, 0.62, 0.28)
+		light.light_energy = 3.0
 		light.omni_range = 9.0
 		add_child(light)
 
@@ -176,6 +183,23 @@ func rune_band(from: Vector3, to: Vector3, up: Vector3, size: float, color := RU
 		_rune(tool, from + along * x + up * size * 0.45, along, up, size)
 		x += size * randf_range(1.1, 1.5)
 	_add(tool.commit(), Vector3.ZERO, material)
+
+
+## Runenkreis auf dem Boden.
+func rune_circle(center: Vector3, radius: float, color: Color) -> void:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for ring: Array in [[1.0, 0.10], [0.78, 0.05]]:
+		for i in 48:
+			if i % 12 == 0:
+				continue
+			var a: Vector3 = Vector3(sin(TAU * i / 48.0), 0, cos(TAU * i / 48.0)) * radius * ring[0]
+			var b: Vector3 = Vector3(sin(TAU * (i + 1) / 48.0), 0, cos(TAU * (i + 1) / 48.0)) * radius * ring[0]
+			_stroke(tool, a, b, Vector3.UP, ring[1])
+	for i in 16:
+		var out := Vector3(sin(TAU * i / 16.0), 0, cos(TAU * i / 16.0))
+		_rune(tool, out * radius * 0.83, out.cross(Vector3.UP), out, radius * 0.13)
+	_add(tool.commit(), center, glow(color, 1.3))
 
 
 func _rune(tool: SurfaceTool, at: Vector3, along: Vector3, up: Vector3, size: float) -> void:
