@@ -45,7 +45,7 @@ void fragment() {
 	float green = smoothstep(0.52, 0.60, noise(p * 0.55) * 0.75 + noise(p * 2.3) * 0.25) * moss;
 	c = mix(c, moss_color * (0.8 + 0.5 * brush), green);
 	ALBEDO = c * (1.0 - 0.72 * seam);
-	ROUGHNESS = 1.0;
+	ROUGHNESS = 0.8; // unter 1 heißt für ink_lines.gdshader: hier Konturen ziehen
 	SPECULAR = 0.0;
 }
 
