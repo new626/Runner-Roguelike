@@ -5,9 +5,9 @@ extends Node3D
 const RUNE_GREEN := Color(0.06, 1.0, 0.22)  # wenig Blau: Cyan gehört nur der Heldin
 const STEP := 0.12
 
-var stone := _stone(Color(0.40, 0.385, 0.40), Vector2(1.5, 0.72), 0.35)
-var stone_light := _stone(Color(0.62, 0.60, 0.62), Vector2(1.9, 0.9), 0.15)
-var stone_dark := _stone(Color(0.25, 0.235, 0.27), Vector2(1.9, 0.9), 0.25)
+var stone := _stone(Color(0.40, 0.385, 0.40), Vector2(1.5, 0.72), 0.35, true)
+var stone_light := _stone(Color(0.62, 0.60, 0.62), Vector2(1.9, 0.9), 0.15, true)
+var stone_dark := _stone(Color(0.25, 0.235, 0.27), Vector2(1.9, 0.9), 0.25, true)
 var slate := _stone(Color(0.20, 0.18, 0.27), Vector2(0.62, 0.5), 0.0)
 var wood := _stone(Color(0.23, 0.15, 0.12), Vector2(3.0, 0.32), 0.0)
 var iron := _stone(Color(0.09, 0.09, 0.12), Vector2(9.0, 9.0), 0.0)
@@ -236,10 +236,15 @@ func _add(mesh: Mesh, at: Vector3, material: Material) -> MeshInstance3D:
 	return instance
 
 
-static func _stone(base: Color, block: Vector2, moss: float) -> ShaderMaterial:
+## painted: gemalte Stein-Texturen statt gerechneter Blöcke.
+static func _stone(base: Color, block: Vector2, moss: float, painted := false) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = preload("res://shaders/stone.gdshader")
 	material.set_shader_parameter("base", base)
 	material.set_shader_parameter("block", block)
 	material.set_shader_parameter("moss", moss)
+	if painted:
+		material.set_shader_parameter("painted", 1.0)
+		material.set_shader_parameter("wall_tex", preload("res://assets/textures/burg/wand.png"))
+		material.set_shader_parameter("floor_tex", preload("res://assets/textures/burg/boden.png"))
 	return material

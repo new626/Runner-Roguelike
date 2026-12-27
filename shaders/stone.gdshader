@@ -10,7 +10,7 @@ uniform vec3 moss_color : source_color = vec3(0.17, 0.24, 0.17);
 uniform float painted : hint_range(0.0, 1.0) = 0.0;
 uniform sampler2D wall_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D floor_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform float tile_size = 5.0; // Meter je Kachel
+uniform float tile_size = 6.5; // Meter je Kachel
 varying vec3 world;
 varying vec3 world_normal;
 
@@ -52,7 +52,9 @@ void fragment() {
 		vec3 paint = a.y > 0.75 ? texture(floor_tex, uv).rgb : texture(wall_tex, uv).rgb;
 		// Geteilt durch den Mittelwert der Textur, damit base den Farbton bestimmt.
 		vec3 middle = a.y > 0.75 ? textureLod(floor_tex, uv, 12.0).rgb : textureLod(wall_tex, uv, 12.0).rgb;
-		c = mix(c, base * paint / max(middle, vec3(0.02)) * (1.0 + 0.2 * brush), painted);
+		// Weniger Kontrast als gemalt, damit sich Figuren abheben, und nach hinten noch ruhiger.
+		float contrast = mix(0.72, 0.38, smoothstep(8.0, 45.0, -VERTEX.z));
+		c = mix(c, base * mix(vec3(1.0), paint / max(middle, vec3(0.02)), contrast) * (1.0 + 0.2 * brush), painted);
 		seam *= 1.0 - painted;
 	}
 	c = mix(c, moss_color * (0.8 + 0.5 * brush), green);
