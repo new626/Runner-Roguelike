@@ -32,6 +32,7 @@ func run(tests: SceneTree) -> void:
 	_knight.take_hit(999, Vector3.FORWARD, 0.0)
 	_check("Ritter stirbt", _knight.state == MeleeEnemy.State.DEAD and not _knight.is_alive())
 	await _ticks(60)
+	_check("Toter Ritter bleibt auf dem Boden liegen", absf(_knight.global_position.y) < 0.1)
 
 	_player.invulnerable_left = 0.0
 	_player.take_hit(999, Vector3.BACK, 0.0)

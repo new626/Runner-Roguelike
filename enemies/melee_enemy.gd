@@ -13,6 +13,8 @@ const FLASH_TIME := 0.10
 ## Ab diesem Anteil der Ankündigung dreht er sich nicht mehr mit. Dann lohnt das Ausweichen.
 const AIM_UNTIL := 0.7
 const RISE_SPEED := 1.3
+## So lange erlischt er, und so lange bleibt die Kamera bei ihm.
+const DEATH_TIME := 1.8
 
 @export var stats: EnemyStats
 
@@ -119,7 +121,9 @@ func _physics_process(delta: float) -> void:
 				_enter(State.CHASE)
 		State.DEAD:
 			_slide(Vector3.ZERO, delta)
-			_model.set_boost(maxf(1.0 - _time / 1.8, 0.0))
+			_model.set_boost(maxf(1.0 - _time / DEATH_TIME, 0.0))
+			if _time >= DEATH_TIME:
+				remove_from_group(&"fighting")
 	velocity.y -= GRAVITY * delta
 	move_and_slide()
 
@@ -131,10 +135,13 @@ func _enter(next: State) -> void:
 	_trail.emitting = false
 	_warning.hide()
 	_model.visible = next != State.SLEEP
-	_shape.set_deferred("disabled", next in [State.SLEEP, State.RISE, State.DEAD])
+	_shape.set_deferred("disabled", next in [State.SLEEP, State.RISE])
+	# Tot steht er der Figur nicht im Weg, braucht aber weiter den Boden.
+	set_collision_layer_value(3, next != State.DEAD)
+	set_collision_mask_value(2, next != State.DEAD)
 	if next != State.DEAD:
 		_model.set_boost(1.0)
-	if next in [State.SLEEP, State.RISE, State.DEAD]:
+	if next in [State.SLEEP, State.RISE]:
 		remove_from_group(&"fighting")
 	else:
 		add_to_group(&"fighting") # die Kamera hält ihn im Bild
