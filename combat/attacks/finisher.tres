@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://combat/attack_data.gd" id="1_5whd7"]
+
+[resource]
+script = ExtResource("1_5whd7")
+animation = &"finisher"
+damage = 20
+knockback = 15.0
+knockback_up = 5.0
+advance_speed = 9.0
+reach = 3.4
+cone_angle = 80.0
+hit_stop = 0.08
+screen_shake = 0.3

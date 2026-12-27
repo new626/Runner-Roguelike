@@ -1,0 +1,31 @@
+class_name MovementStats
+extends Resource
+## Alle Stellschrauben für die Bewegung. Werte im Inspector an
+## player/movement_stats.tres ändern.
+
+@export_group("Laufen")
+@export var run_speed := 11.0
+@export var ground_acceleration := 90.0
+@export var ground_friction := 80.0
+@export var air_acceleration := 45.0
+## Wie schnell sich die Figur in Laufrichtung dreht (höher = direkter).
+@export var turn_speed := 16.0
+
+@export_group("Sprung")
+@export var jump_velocity := 11.5
+@export var double_jump_velocity := 10.5
+@export var air_jumps := 1
+@export var rise_gravity := 32.0
+@export var fall_gravity := 38.0
+@export var max_fall_speed := 38.0
+## Anteil des Tempos nach oben, der bleibt, wenn die Taste früh losgelassen wird.
+@export_range(0.0, 1.0) var jump_cut := 0.5
+@export var coyote_time := 0.1
+@export var jump_buffer := 0.12
+
+@export_group("Dash")
+@export var dash_speed := 26.0
+@export var dash_duration := 0.18
+@export var dash_cooldown := 0.45
+@export var dash_invulnerability := 0.15
+@export var air_dashes := 1

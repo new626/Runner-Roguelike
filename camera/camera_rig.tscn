@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://camera/camera_rig.gd" id="1_ugjm4"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_wtnuk"]
+radius = 0.25
+
+[node name="CameraRig" type="Node3D" unique_id=1936580081]
+process_physics_priority = 10
+script = ExtResource("1_ugjm4")
+
+[node name="Pivot" type="Node3D" parent="." unique_id=198509923]
+
+[node name="SpringArm3D" type="SpringArm3D" parent="Pivot" unique_id=1218649339]
+transform = Transform3D(1, 0, 0, 0, 0.9612617, 0.27563736, 0, -0.27563736, 0.9612617, 0, 0, 0)
+shape = SubResource("SphereShape3D_wtnuk")
+spring_length = 7.0
+margin = 0.2
+
+[node name="Camera3D" type="Camera3D" parent="Pivot" unique_id=88566742]
+current = true
+fov = 70.0
+far = 400.0

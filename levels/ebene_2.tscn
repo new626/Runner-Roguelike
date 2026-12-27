@@ -1,0 +1,152 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://levels/greybox_floor.tres" id="1_wnmgw"]
+[ext_resource type="Script" path="res://levels/checkpoint.gd" id="2_uhj4f"]
+[ext_resource type="PackedScene" path="res://enemies/training_dummy.tscn" id="3_iywli"]
+[ext_resource type="Script" path="res://enemies/training_dummy.gd" id="4_k4t08"]
+[ext_resource type="Material" path="res://levels/greybox_block.tres" id="5_hby1l"]
+[ext_resource type="Material" path="res://levels/greybox_wall.tres" id="6_hswk1"]
+[ext_resource type="Script" path="res://levels/level_transition.gd" id="7_pq5xl"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h0lyy"]
+size = Vector3(18, 18, 22)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kuh8n"]
+size = Vector3(9, 4, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_u0gh2"]
+size = Vector3(18, 4, 22)
+
+[node name="Ebene2" type="Node3D" unique_id=756959299]
+
+[node name="Landeflaeche" type="CSGBox3D" parent="." unique_id=1202133888]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -11)
+use_collision = true
+collision_mask = 0
+size = Vector3(18, 1, 22)
+material = ExtResource("1_wnmgw")
+
+[node name="Start" type="Area3D" parent="." unique_id=1243257948]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -11)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("2_uhj4f")
+
+[node name="Shape" type="CollisionShape3D" parent="Start" unique_id=2014293821]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 0)
+shape = SubResource("BoxShape3D_h0lyy")
+
+[node name="Boden1" type="CSGBox3D" parent="." unique_id=1133122134]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -33)
+use_collision = true
+collision_mask = 0
+size = Vector3(9, 1, 22)
+material = ExtResource("1_wnmgw")
+
+[node name="Puppe1" type="CharacterBody3D" parent="." unique_id=1791189977 groups=["lock_on"] instance=ExtResource("3_iywli")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -32)
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("4_k4t08")
+
+[node name="Puppe2" type="CharacterBody3D" parent="." unique_id=1711618445 groups=["lock_on"] instance=ExtResource("3_iywli")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -34)
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("4_k4t08")
+
+[node name="Puppe3" type="CharacterBody3D" parent="." unique_id=871391828 groups=["lock_on"] instance=ExtResource("3_iywli")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, -32)
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("4_k4t08")
+
+[node name="Puppe4" type="CharacterBody3D" parent="." unique_id=248751725 groups=["lock_on"] instance=ExtResource("3_iywli")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -37)
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("4_k4t08")
+
+[node name="SaeuleLinks" type="CSGBox3D" parent="." unique_id=1936581084]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 1.5, -42)
+use_collision = true
+collision_mask = 0
+size = Vector3(2, 3, 2)
+material = ExtResource("5_hby1l")
+
+[node name="SaeuleRechts" type="CSGBox3D" parent="." unique_id=748383341]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 1.5, -42)
+use_collision = true
+collision_mask = 0
+size = Vector3(2, 3, 2)
+material = ExtResource("5_hby1l")
+
+[node name="Insel1" type="CSGBox3D" parent="." unique_id=860091406]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -0.5, -51)
+use_collision = true
+collision_mask = 0
+size = Vector3(3, 1, 4)
+material = ExtResource("5_hby1l")
+
+[node name="Insel2" type="CSGBox3D" parent="." unique_id=284877176]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.5, -60)
+use_collision = true
+collision_mask = 0
+size = Vector3(3, 1, 4)
+material = ExtResource("5_hby1l")
+
+[node name="Boden2" type="CSGBox3D" parent="." unique_id=1849186810]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -76)
+use_collision = true
+collision_mask = 0
+size = Vector3(9, 1, 18)
+material = ExtResource("1_wnmgw")
+
+[node name="Checkpoint2" type="Area3D" parent="." unique_id=169883625]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -70)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("2_uhj4f")
+
+[node name="Shape" type="CollisionShape3D" parent="Checkpoint2" unique_id=524176588]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("BoxShape3D_kuh8n")
+
+[node name="SchildFall" type="Label3D" parent="." unique_id=1108780014]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -85)
+visibility_range_begin = 9.0
+visibility_range_end = 45.0
+pixel_size = 0.008
+text = "Fallen lassen"
+font_size = 160
+outline_size = 40
+
+[node name="SchachtWandHinten" type="CSGBox3D" parent="." unique_id=630861518]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -9, -107.5)
+use_collision = true
+collision_mask = 0
+size = Vector3(20, 34, 1)
+material = ExtResource("6_hswk1")
+
+[node name="SchachtWandLinks" type="CSGBox3D" parent="." unique_id=253982485]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, -9, -96)
+use_collision = true
+collision_mask = 0
+size = Vector3(1, 34, 22)
+material = ExtResource("6_hswk1")
+
+[node name="SchachtWandRechts" type="CSGBox3D" parent="." unique_id=396254303]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, -9, -96)
+use_collision = true
+collision_mask = 0
+size = Vector3(1, 34, 22)
+material = ExtResource("6_hswk1")
+
+[node name="Ebenenwechsel" type="Area3D" parent="." unique_id=118150317]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("7_pq5xl")
+
+[node name="Shape" type="CollisionShape3D" parent="Ebenenwechsel" unique_id=2146199078]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, -96)
+shape = SubResource("BoxShape3D_u0gh2")

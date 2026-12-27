@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://main.gd" id="1_vivmo"]
+[ext_resource type="PackedScene" path="res://levels/ebene_1.tscn" id="2_2cqfq"]
+[ext_resource type="PackedScene" path="res://levels/ebene_2.tscn" id="3_yaehf"]
+[ext_resource type="PackedScene" path="res://levels/ebene_3.tscn" id="4_074og"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="5_cegan"]
+[ext_resource type="Script" path="res://player/player.gd" id="6_82xsv"]
+[ext_resource type="Resource" path="res://player/movement_stats.tres" id="7_getpj"]
+[ext_resource type="Script" path="res://combat/attack_data.gd" id="8_ryguw"]
+[ext_resource type="Resource" path="res://combat/attacks/slash_1.tres" id="9_d13ii"]
+[ext_resource type="Resource" path="res://combat/attacks/slash_2.tres" id="10_1u8w0"]
+[ext_resource type="Resource" path="res://combat/attacks/finisher.tres" id="11_0odxb"]
+[ext_resource type="PackedScene" path="res://camera/camera_rig.tscn" id="12_lswn8"]
+[ext_resource type="Script" path="res://camera/camera_rig.gd" id="13_a6jrf"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="14_xuqvo"]
+[ext_resource type="Script" path="res://ui/hud.gd" id="15_qsp4k"]
+
+[sub_resource type="Environment" id="Environment_kq58d"]
+background_mode = 1
+background_color = Color(0.09, 0.1, 0.15, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.65, 0.7, 0.85, 1)
+ambient_light_energy = 0.75
+fog_enabled = true
+fog_light_color = Color(0.12, 0.14, 0.2, 1)
+fog_density = 0.006
+
+[node name="Main" type="Node3D" unique_id=1473119029]
+script = ExtResource("1_vivmo")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1505138210]
+environment = SubResource("Environment_kq58d")
+
+[node name="Sonne" type="DirectionalLight3D" parent="." unique_id=1200643874]
+transform = Transform3D(0.81915206, -0.46984634, 0.32898995, 0, 0.57357645, 0.81915206, -0.57357645, -0.6710101, 0.46984634, 0, 0, 0)
+light_energy = 0.9
+shadow_enabled = true
+
+[node name="Ebene1" type="Node3D" parent="." unique_id=542719443 instance=ExtResource("2_2cqfq")]
+
+[node name="Ebene2" type="Node3D" parent="." unique_id=756959299 instance=ExtResource("3_yaehf")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, -26, -159)
+
+[node name="Ebene3" type="Node3D" parent="." unique_id=483215525 instance=ExtResource("4_074og")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -52, -52)
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=662154271 instance=ExtResource("5_cegan")]
+collision_layer = 2
+collision_mask = 5
+floor_snap_length = 0.3
+script = ExtResource("6_82xsv")
+stats = ExtResource("7_getpj")
+combo = Array[ExtResource("8_ryguw")]([ExtResource("9_d13ii"), ExtResource("10_1u8w0"), ExtResource("11_0odxb")])
+
+[node name="CameraRig" type="Node3D" parent="." unique_id=1936580081 instance=ExtResource("12_lswn8")]
+process_physics_priority = 10
+script = ExtResource("13_a6jrf")
+
+[node name="Hud" type="CanvasLayer" parent="." unique_id=1065835585 instance=ExtResource("14_xuqvo")]
+script = ExtResource("15_qsp4k")

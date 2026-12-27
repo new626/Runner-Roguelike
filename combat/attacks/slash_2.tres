@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://combat/attack_data.gd" id="1_nm7q1"]
+
+[resource]
+script = ExtResource("1_nm7q1")
+animation = &"slash_2"
+knockback = 6.0
+advance_speed = 7.0
+cone_angle = 110.0
+screen_shake = 0.12

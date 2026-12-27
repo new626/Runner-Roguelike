@@ -6,3 +6,4 @@
 - Weicher Lock-on richtet die Figur bei Gegnern nur leicht aus.
 - Treffer: Hit-Stop 50 bis 80 ms, Rückstoß, Screen Shake.
 - Fähigkeiten sind Resource-Dateien. Zauber (Runen) sind optional.
+- Timing (Hitbox an/aus, Kombo-Fenster `chain_open`) steht in den Animationen in `player/player.tscn`, Schaden und Wucht in `attacks/*.tres`.

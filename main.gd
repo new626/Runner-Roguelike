@@ -1,0 +1,65 @@
+extends Node3D
+## Verdrahtet Figur, Kamera, Ebenen und HUD.
+
+var _checkpoint: Checkpoint
+
+@onready var player: Player = $Player
+@onready var camera_rig: CameraRig = $CameraRig
+@onready var hud: Hud = $Hud
+
+
+func _ready() -> void:
+	player.camera_rig = camera_rig
+	camera_rig.target = player
+	hud.player = player
+	player.hit_landed.connect(_on_hit_landed)
+	for checkpoint: Checkpoint in get_tree().get_nodes_in_group(&"checkpoints"):
+		checkpoint.reached.connect(func(reached: Checkpoint) -> void: _checkpoint = reached)
+	for transition: LevelTransition in get_tree().get_nodes_in_group(&"transitions"):
+		transition.entered.connect(_on_transition_entered)
+	for goal: Goal in get_tree().get_nodes_in_group(&"goals"):
+		goal.reached.connect(hud.show_message.bind("Ende der Teststrecke\nR startet neu"))
+	restart()
+
+
+func _physics_process(_delta: float) -> void:
+	if camera_rig.is_turning:
+		return
+	if player.global_position.y < _checkpoint.global_position.y - _checkpoint.max_fall:
+		_respawn()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"restart"):
+		restart()
+	elif event.is_action_pressed(&"toggle_help"):
+		hud.toggle_help()
+	elif event.is_action_pressed(&"toggle_hitbox"):
+		player.hitbox.show_debug = not player.hitbox.show_debug
+	elif event.is_action_pressed(&"toggle_camera_cut"):
+		GameSettings.hard_camera_cut = not GameSettings.hard_camera_cut
+		GameSettings.save()
+
+
+func restart() -> void:
+	_checkpoint = $Ebene1/Start
+	hud.show_message("")
+	_respawn()
+
+
+func _respawn() -> void:
+	player.respawn(_checkpoint.global_transform)
+	camera_rig.snap_to_target(_checkpoint.global_rotation.y)
+
+
+func _on_transition_entered() -> void:
+	if camera_rig.is_turning:
+		return
+	# Reihenfolge wichtig: Die Figur merkt sich ihr Tempo vor der Drehung.
+	player.begin_level_turn()
+	camera_rig.turn_around(GameSettings.hard_camera_cut)
+
+
+func _on_hit_landed(attack: AttackData) -> void:
+	camera_rig.shake(attack.screen_shake)
+	hud.add_hit()

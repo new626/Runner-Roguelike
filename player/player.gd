@@ -1,0 +1,278 @@
+class_name Player
+extends CharacterBody3D
+## Spielfigur. Hält gemeinsame Werte und Hilfsfunktionen, die eigentliche
+## Logik liegt in den Zuständen unter "States".
+
+signal hit_landed(attack: AttackData)
+signal jumped(is_double: bool)
+signal landed(fall_speed: float)
+
+const ATTACK_BUFFER := 0.25
+const LOCK_ON_RANGE := 5.5
+const LOCK_ON_CONE := 60.0
+## "Weicher" Lock-on: höchstens so viel Grad wird ein Schlag korrigiert.
+const LOCK_ON_MAX_TURN := 35.0
+
+@export var stats: MovementStats
+@export var combo: Array[AttackData]
+## Wird von den Angriffs-Animationen per Keyframe geschaltet.
+@export var chain_open := false
+
+var camera_rig: CameraRig
+var state: PlayerState
+var facing_yaw := 0.0
+
+var coyote_left := 0.0
+var jump_buffer_left := 0.0
+var attack_buffer_left := 0.0
+var dash_buffer_left := 0.0
+var dash_cooldown_left := 0.0
+var invulnerable_left := 0.0
+var air_jumps_left := 0
+var air_dashes_left := 0
+
+var _hit_stop_left := 0.0
+var _can_cut_jump := false
+var _attack: AttackData
+
+@onready var hitbox: ConeHitbox = $Visual/ConeHitbox
+@onready var _visual: Node3D = $Visual
+@onready var _states: Node = $States
+@onready var _animation: AnimationPlayer = $AnimationPlayer
+
+
+func _ready() -> void:
+	for child: PlayerState in _states.get_children():
+		child.player = self
+	hitbox.target_hit.connect(_on_target_hit)
+	hitbox.configure(combo[0].reach, combo[0].cone_angle)
+	change_state(&"Air")
+
+
+func _physics_process(delta: float) -> void:
+	_read_buttons()
+	if _hit_stop_left > 0.0:
+		_hit_stop_left -= delta
+		if _hit_stop_left > 0.0:
+			return
+		_animation.speed_scale = 1.0
+
+	state.tick(delta)
+	var was_airborne := not is_on_floor()
+	var fall_speed := -velocity.y
+	move_and_slide()
+	if was_airborne and is_on_floor():
+		landed.emit(fall_speed)
+	_tick_timers(delta)
+	if is_on_floor():
+		coyote_left = stats.coyote_time
+		air_jumps_left = stats.air_jumps
+		air_dashes_left = stats.air_dashes
+	_visual.rotation.y = facing_yaw
+
+
+func change_state(state_name: StringName) -> void:
+	if state:
+		state.exit()
+	state = _states.get_node(NodePath(state_name))
+	state.enter()
+
+
+func free_state() -> StringName:
+	return &"Ground" if is_on_floor() else &"Air"
+
+
+func is_invulnerable() -> bool:
+	return invulnerable_left > 0.0
+
+
+func respawn(at: Transform3D) -> void:
+	change_state(&"Air")
+	velocity = Vector3.ZERO
+	_hit_stop_left = 0.0
+	_animation.speed_scale = 1.0
+	jump_buffer_left = 0.0
+	attack_buffer_left = 0.0
+	dash_buffer_left = 0.0
+	global_position = at.origin
+	facing_yaw = at.basis.get_euler().y
+	_visual.rotation.y = facing_yaw
+	reset_physics_interpolation()
+
+
+#region Bewegung
+
+## Eingabe relativ zur Kamera, Länge 0 bis 1.
+func move_direction() -> Vector3:
+	var input := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
+	return Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, camera_rig.yaw)
+
+
+func steer(acceleration: float, friction: float, delta: float) -> void:
+	var direction := move_direction()
+	var rate := friction if direction.is_zero_approx() else acceleration
+	set_horizontal_velocity(
+			horizontal_velocity().move_toward(direction * stats.run_speed, rate * delta))
+	if not direction.is_zero_approx():
+		var target := atan2(-direction.x, -direction.z)
+		facing_yaw = lerp_angle(facing_yaw, target, 1.0 - exp(-stats.turn_speed * delta))
+
+
+func apply_gravity(delta: float) -> void:
+	var gravity := stats.rise_gravity if velocity.y > 0.0 else stats.fall_gravity
+	velocity.y = maxf(velocity.y - gravity * delta, -stats.max_fall_speed)
+
+
+func apply_jump_cut() -> void:
+	if not _can_cut_jump:
+		return
+	if velocity.y <= 0.0:
+		_can_cut_jump = false
+	elif not Input.is_action_pressed(&"jump"):
+		velocity.y *= stats.jump_cut
+		_can_cut_jump = false
+
+
+func horizontal_velocity() -> Vector3:
+	return Vector3(velocity.x, 0.0, velocity.z)
+
+
+func horizontal_speed() -> float:
+	return horizontal_velocity().length()
+
+
+func set_horizontal_velocity(value: Vector3) -> void:
+	velocity.x = value.x
+	velocity.z = value.z
+
+
+func facing_direction() -> Vector3:
+	return Vector3.FORWARD.rotated(Vector3.UP, facing_yaw)
+
+
+func face(direction: Vector3) -> void:
+	facing_yaw = atan2(-direction.x, -direction.z)
+
+#endregion
+
+#region Aktionen (geben true zurück, wenn der Zustand gewechselt hat)
+
+func try_jump() -> bool:
+	if jump_buffer_left <= 0.0:
+		return false
+	var jump_speed := stats.jump_velocity
+	var is_double := coyote_left <= 0.0
+	if is_double:
+		if air_jumps_left <= 0:
+			return false
+		air_jumps_left -= 1
+		jump_speed = stats.double_jump_velocity
+	jump_buffer_left = 0.0
+	coyote_left = 0.0
+	change_state(&"Air")
+	velocity.y = jump_speed
+	_can_cut_jump = true
+	jumped.emit(is_double)
+	return true
+
+
+func try_dash() -> bool:
+	if dash_buffer_left <= 0.0 or dash_cooldown_left > 0.0:
+		return false
+	if not is_on_floor():
+		if air_dashes_left <= 0:
+			return false
+		air_dashes_left -= 1
+	dash_buffer_left = 0.0
+	change_state(&"Dash")
+	return true
+
+
+func try_attack() -> bool:
+	if attack_buffer_left <= 0.0:
+		return false
+	change_state(&"Attack")
+	return true
+
+
+func begin_level_turn() -> void:
+	change_state(&"LevelTurn")
+
+#endregion
+
+#region Kampf
+
+func play_attack(attack: AttackData) -> void:
+	_attack = attack
+	hitbox.active = false
+	chain_open = false
+	hitbox.configure(attack.reach, attack.cone_angle)
+	_animation.stop()
+	_animation.play(attack.animation)
+
+
+func stop_attack_animation() -> void:
+	hitbox.active = false
+	chain_open = false
+	_animation.play(&"RESET")
+
+
+func is_attack_animation_playing() -> bool:
+	return _animation.is_playing()
+
+
+## Richtet den Schlag nach der Eingabe aus und zieht ihn leicht zum Ziel.
+func aim_attack() -> void:
+	var direction := move_direction()
+	if direction.is_zero_approx():
+		direction = facing_direction()
+	face(direction)
+
+	var best_angle := 0.0
+	var best_score := INF
+	for target: Node3D in get_tree().get_nodes_in_group(&"lock_on"):
+		if not target.is_alive():
+			continue
+		var offset := target.global_position - global_position
+		if absf(offset.y) > 2.5:
+			continue
+		offset.y = 0.0
+		var angle := direction.signed_angle_to(offset, Vector3.UP)
+		if offset.length() > LOCK_ON_RANGE or absf(angle) > deg_to_rad(LOCK_ON_CONE):
+			continue
+		var score := offset.length() + absf(angle) * 2.0
+		if score < best_score:
+			best_score = score
+			best_angle = angle
+	var max_turn := deg_to_rad(LOCK_ON_MAX_TURN)
+	facing_yaw = wrapf(facing_yaw + clampf(best_angle, -max_turn, max_turn), -PI, PI)
+
+
+func _on_target_hit(target: Node3D) -> void:
+	var push := target.global_position - global_position
+	push.y = 0.0
+	push = push.normalized() * _attack.knockback + Vector3.UP * _attack.knockback_up
+	target.take_hit(_attack.damage, push, _attack.hit_stop)
+	_hit_stop_left = _attack.hit_stop
+	_animation.speed_scale = 0.0
+	hit_landed.emit(_attack)
+
+#endregion
+
+
+func _read_buttons() -> void:
+	if Input.is_action_just_pressed(&"jump"):
+		jump_buffer_left = stats.jump_buffer
+	if Input.is_action_just_pressed(&"attack"):
+		attack_buffer_left = ATTACK_BUFFER
+	if Input.is_action_just_pressed(&"dash"):
+		dash_buffer_left = stats.jump_buffer
+
+
+func _tick_timers(delta: float) -> void:
+	coyote_left -= delta
+	jump_buffer_left -= delta
+	attack_buffer_left -= delta
+	dash_buffer_left -= delta
+	dash_cooldown_left -= delta
+	invulnerable_left -= delta

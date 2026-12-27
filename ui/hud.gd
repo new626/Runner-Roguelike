@@ -1,0 +1,44 @@
+class_name Hud
+extends CanvasLayer
+
+const STATE_NAMES := {
+	&"Ground": "Boden", &"Air": "Luft", &"Dash": "Dash",
+	&"Attack": "Angriff", &"LevelTurn": "Ebenenwechsel",
+}
+const COMBO_TIMEOUT := 1.5
+
+var player: Player
+
+var _hits := 0
+var _combo_left := 0.0
+
+@onready var _status: Label = $Status
+@onready var _combo: Label = $Combo
+@onready var _help: Label = $Help
+@onready var _message: Label = $Message
+
+
+func _process(delta: float) -> void:
+	_combo_left -= delta
+	if _combo_left <= 0.0:
+		_hits = 0
+	_combo.text = "%d Treffer" % _hits if _hits > 0 else ""
+	if player:
+		_status.text = "%s   %.1f m/s%s\nKamera: %s" % [
+			STATE_NAMES[player.state.name], player.horizontal_speed(),
+			"   UNVERWUNDBAR" if player.is_invulnerable() else "",
+			"harter Schnitt" if GameSettings.hard_camera_cut else "weiche Drehung",
+		]
+
+
+func add_hit() -> void:
+	_hits += 1
+	_combo_left = COMBO_TIMEOUT
+
+
+func toggle_help() -> void:
+	_help.visible = not _help.visible
+
+
+func show_message(text: String) -> void:
+	_message.text = text
