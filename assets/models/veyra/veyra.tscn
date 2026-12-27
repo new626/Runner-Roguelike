@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/veyra/veyra.glb" id="1"]
+[ext_resource type="Script" path="res://assets/models/hero/hero.gd" id="2"]
+
+[node name="Veyra" instance=ExtResource("1")]
+script = ExtResource("2")
+shade = Color(0.6, 0.5, 0.58, 1)
+rim_color = Color(0.55, 0.85, 1, 1)
+rim = 0.35
+outline_color = Color(0.035, 0.02, 0.03, 1)
+outline_width = 0.0034
+anger = 0.0
+head_radius = 0.06

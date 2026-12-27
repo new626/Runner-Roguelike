@@ -3,3 +3,5 @@
 *.png binary
 *.ogg binary
 *.wav binary
+*.jpg binary
+*.npz binary

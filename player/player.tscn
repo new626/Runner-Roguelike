@@ -14,13 +14,13 @@
 [ext_resource type="Script" path="res://player/states/attack_state.gd" id="12_g4c7l"]
 [ext_resource type="Script" path="res://player/states/level_turn_state.gd" id="13_knn7v"]
 [ext_resource type="Script" path="res://player/states/wall_run_state.gd" id="17_wall"]
-[ext_resource type="PackedScene" path="res://assets/models/rogue/rogue.tscn" id="14_hero"]
+[ext_resource type="PackedScene" path="res://assets/models/veyra/veyra.tscn" id="14_hero"]
 [ext_resource type="Script" path="res://combat/blade_trail.gd" id="15_trail"]
 [ext_resource type="Shader" path="res://shaders/ghost.gdshader" id="16_ghost"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ghost"]
 shader = ExtResource("16_ghost")
-shader_parameter/color = Color(1, 0.16, 0.08, 1)
+shader_parameter/color = Color(0.1, 0.75, 1, 1)
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_7pqkx"]
 radius = 0.4
@@ -59,7 +59,7 @@ rings = 4
 transparency = 1
 cull_mode = 2
 shading_mode = 0
-albedo_color = Color(1, 0.35, 0.1, 0.45)
+albedo_color = Color(0.25, 0.8, 1, 0.45)
 
 [sub_resource type="Animation" id="Animation_dx5ib"]
 length = 0.001
@@ -199,7 +199,7 @@ ghost_material = SubResource("ShaderMaterial_ghost")
 
 [node name="BladeTrail" type="MeshInstance3D" parent="Visual"]
 script = ExtResource("15_trail")
-color = Color(1, 0.22, 0.1, 1)
+color = Color(0.15, 0.75, 1, 1)
 
 [node name="Dust" type="GPUParticles3D" parent="Visual" unique_id=2026289934]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
