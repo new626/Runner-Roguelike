@@ -19,6 +19,7 @@ const LOOK := {
 	"eyewhite": {"shade": Color(0.75, 0.75, 0.88), "normal_flatten": 1.0, "rim": 0.0, "cast_shadow": 0.0},
 	"highlight": {"rim": 0.0}, "brow": {"rim": 0.0}, "lash": {"rim": 0.0}, "eyeline": {"rim": 0.0},
 	"hair": {"shade": Color(0.55, 0.58, 0.86), "threshold": 0.45, "rim": 0.7},
+	"white_hair": {"shade": Color(0.70, 0.64, 0.72), "threshold": 0.45, "rim": 0.3, "cast_shadow": 0.0},
 	"blade": {"glow": 3.0},
 	"fringe": {"shade": BLOND_SHADE, "threshold": 0.45, "cast_shadow": 0.0},
 	"lock": {"shade": BLOND_SHADE, "threshold": 0.45, "cast_shadow": 0.0},
@@ -33,6 +34,8 @@ const LOOK := {
 @export var outline_width := 0.003
 @export_range(0.0, 1.0) var anger := 0.45
 @export_range(0.0, 1.0) var glare := 0.0
+## Kugel, durch die Haare nicht schwingen.
+@export var head_radius := 0.1
 
 @onready var player: AnimationPlayer = find_children("*", "AnimationPlayer", true, false)[0]
 @onready var skeleton: Skeleton3D = find_children("*", "Skeleton3D", true, false)[0]
@@ -131,7 +134,7 @@ func _add_springs() -> void:
 		_collider(sim, "J_Bip_%s_UpperLeg" % side, Vector3(0, -0.19, 0), 0.085, 0.44)
 		_collider(sim, "J_Bip_%s_LowerLeg" % side, Vector3(0, -0.2, 0), 0.07, 0.44)
 	_collider(sim, "J_Bip_C_Chest", Vector3(0, 0.02, 0.01), 0.14, 0.46)
-	_collider(sim, "J_Bip_C_Head", Vector3(0, 0.1, 0), 0.1, 0.22)
+	_collider(sim, "J_Bip_C_Head", Vector3(0, 0.1, 0), head_radius, head_radius * 2.2)
 	for bone in skeleton.get_bone_count():
 		var bone_name := skeleton.get_bone_name(bone)
 		var parent := skeleton.get_bone_parent(bone)
