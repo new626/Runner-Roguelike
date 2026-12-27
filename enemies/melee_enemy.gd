@@ -17,7 +17,6 @@ const AIM_LOCK := 0.15
 const AIM_TURN := 2.0
 ## Pause zwischen dem Treffer und dem nächsten Ausholen einer Folge.
 const COMBO_GAP := 0.1
-const RISE_SPEED := 1.3
 ## So lange erlischt er, und so lange bleibt die Kamera bei ihm.
 const DEATH_TIME := 1.8
 
@@ -115,7 +114,7 @@ func _physics_process(delta: float) -> void:
 				_enter(State.RISE)
 			return
 		State.RISE:
-			if _time * RISE_SPEED >= _model.player.get_animation(&"rise").length:
+			if _time * stats.rise_speed >= _model.player.get_animation(&"rise").length:
 				_enter(State.CHASE)
 			return
 		State.CHASE:
@@ -150,7 +149,7 @@ func _enter(next: State) -> void:
 	set_collision_mask_value(2, next != State.DEAD)
 	if next != State.DEAD:
 		_model.set_boost(1.0)
-	if next in [State.SLEEP, State.RISE]:
+	if next in [State.SLEEP, State.RISE] or not stats.draws_camera:
 		remove_from_group(&"fighting")
 	else:
 		add_to_group(&"fighting") # die Kamera hält ihn im Bild
@@ -160,7 +159,7 @@ func _enter(next: State) -> void:
 			_model.restart(&"rise", 0.0)
 			_model.player.pause()
 		State.RISE:
-			_model.restart(&"rise", 0.0, RISE_SPEED)
+			_model.restart(&"rise", 0.0, stats.rise_speed)
 		State.CHASE:
 			_pause = randf_range(stats.pause_min, stats.pause_max)
 		State.WINDUP:
@@ -170,7 +169,7 @@ func _enter(next: State) -> void:
 		State.STAGGER:
 			_model.restart(&"hit", 0.05, 0.5)
 		State.DEAD:
-			_model.restart(&"death", 0.08)
+			_model.die(velocity)
 
 
 func _chase(delta: float) -> void:

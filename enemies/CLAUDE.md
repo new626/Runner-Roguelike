@@ -6,3 +6,4 @@
 - Nahkämpfer: `melee_enemy.gd` steuert, `<name>/<name>.tres` (EnemyStats mit EnemyAttack) enthält Leben, Tempo und Angriffe, `<name>.tscn` verbindet beides mit dem Modell. Vorbild: `knight/`.
 - Solange ein Gegner wach ist, liegt er in der Gruppe `fighting`; danach richtet sich die Kamera.
 - Ausprobieren: `levels/ritter_arena.tscn` starten.
+- Schwache Gegner für Gruppen: Vorbild `skeleton/`, ein bis zwei Treffer, `draws_camera = false`. Mit einem Kind `BoneCollapse` im Modell zerfallen sie beim Tod.

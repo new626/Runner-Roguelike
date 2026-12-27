@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/melee_enemy.gd" id="1"]
+[ext_resource type="Resource" path="res://enemies/skeleton/skeleton.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/skeleton/skeleton.tscn" id="3"]
+[ext_resource type="Script" path="res://combat/cone_hitbox.gd" id="4"]
+[ext_resource type="Script" path="res://enemies/attack_warning.gd" id="5"]
+[ext_resource type="Shader" path="res://enemies/attack_warning.gdshader" id="6"]
+[ext_resource type="Shader" path="res://enemies/health_bar.gdshader" id="7"]
+[ext_resource type="Script" path="res://combat/blade_trail.gd" id="8"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.35
+height = 1.7
+
+[sub_resource type="ShaderMaterial" id="warning"]
+resource_local_to_scene = true
+shader = ExtResource("6")
+
+[sub_resource type="ShaderMaterial" id="bar"]
+resource_local_to_scene = true
+render_priority = 10
+shader = ExtResource("7")
+
+[sub_resource type="QuadMesh" id="quad"]
+size = Vector2(0.7, 0.08)
+
+[node name="Skeleton" type="CharacterBody3D" groups=["lock_on"]]
+collision_layer = 4
+collision_mask = 7
+floor_snap_length = 0.3
+script = ExtResource("1")
+stats = ExtResource("2")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.85, 0)
+shape = SubResource("body")
+
+[node name="Model" parent="." instance=ExtResource("3")]
+
+[node name="ConeHitbox" type="Area3D" parent="."]
+position = Vector3(0, 1, 0)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("4")
+
+[node name="Shape" type="CollisionShape3D" parent="ConeHitbox"]
+
+[node name="DebugMesh" type="MeshInstance3D" parent="ConeHitbox"]
+
+[node name="AttackWarning" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.06, 0)
+material_override = SubResource("warning")
+cast_shadow = 0
+script = ExtResource("5")
+
+[node name="HealthBar" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.1, 0)
+material_override = SubResource("bar")
+cast_shadow = 0
+mesh = SubResource("quad")
+
+[node name="BladeTrail" type="MeshInstance3D" parent="."]
+script = ExtResource("8")
+color = Color(0.5, 0.17, 0.03, 1)

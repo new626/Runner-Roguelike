@@ -36,18 +36,20 @@ func _run() -> void:
 	main.queue_free()
 	await process_frame
 	await preload("res://tests/knight_test.gd").new().run(self)
+	await preload("res://tests/skeleton_test.gd").new().run(self)
 	print("%d Fehler" % failures if failures else "Alle Tests bestanden")
 	quit(1 if failures else 0)
 
 
 func _test_enemy_models() -> void:
-	for figure: String in ["ronin", "shogun", "knight"]:
+	for figure: String in ["ronin", "shogun", "knight", "skeleton"]:
 		var model: EnemyModel = load("res://assets/models/%s/%s.tscn" % [figure, figure]).instantiate()
 		root.add_child(model)
 		await process_frame
 		_check("%s hat Klingenknochen" % figure, model.skeleton.find_bone("Blade_1") >= 0)
-		for clip: String in ["idle", "walk", "run", "hit", "death"]:
+		for clip: String in ["idle", "walk", "run", "hit"]:
 			_check("%s kann %s" % [figure, clip], model.player.has_animation(clip))
+		_check("%s kann sterben" % figure, model.player.has_animation("death") or model.has_node("BoneCollapse"))
 		model.queue_free()
 
 

@@ -35,6 +35,8 @@ var _glowing: Dictionary[ShaderMaterial, float] = {}
 var _solid: Array[ShaderMaterial] = []
 var _shards: Array[int] = []
 
+@onready var _collapse := get_node_or_null("BoneCollapse") as BoneCollapse
+
 
 func _ready() -> void:
 	var outline := ShaderMaterial.new()
@@ -57,9 +59,20 @@ func play(animation: StringName, blend := 0.12, speed := 1.0) -> void:
 
 ## Wie play(), beginnt aber immer von vorn.
 func restart(animation: StringName, blend := 0.12, speed := 1.0, from := 0.0) -> void:
+	if _collapse:
+		_collapse.stop()
 	player.stop(true)
 	player.play(animation, blend, speed)
 	player.seek(from, true)
+
+
+## Zerfällt mit einem Kind `BoneCollapse` in Knochen, sonst läuft der Clip "death".
+func die(push: Vector3) -> void:
+	if _collapse:
+		player.stop(true)
+		_collapse.start(skeleton, push)
+	else:
+		restart(&"death", 0.08)
 
 
 ## Helligkeit der Runenenergie: höher beim Ausholen, 0 = erloschen.

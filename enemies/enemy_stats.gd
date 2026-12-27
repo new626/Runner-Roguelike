@@ -7,6 +7,9 @@ extends Resource
 @export var poise := 40
 @export var poise_recovery := 12.0
 @export var stagger_time := 0.9
+@export var rise_speed := 1.3
+## Zieht im Kampf die Kamera auf sich. Aus für schwache Gegner an der Laufstrecke.
+@export var draws_camera := true
 @export_group("Bewegung")
 @export var walk_speed := 2.2
 @export var run_speed := 6.5
