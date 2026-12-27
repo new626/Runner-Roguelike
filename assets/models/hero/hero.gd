@@ -7,6 +7,9 @@ const TOON := preload("res://shaders/toon.gdshader")
 const TOON_BLEND := preload("res://shaders/toon_blend.gdshader")
 const OUTLINE := preload("res://shaders/outline.gdshader")
 const SKIN_SHADE := Color(0.88, 0.58, 0.62)
+## So viele Nachbilder können gleichzeitig zu sehen sein.
+const GHOSTS := 8
+const BLOND_SHADE := Color(0.80, 0.56, 0.46)
 ## Werte je Material, die vom Standard im Shader abweichen.
 const LOOK := {
 	"face": {"shade": SKIN_SHADE, "normal_flatten": 0.75, "threshold": 0.36, "rim": 0.15, "cast_shadow": 0.0},
@@ -17,7 +20,19 @@ const LOOK := {
 	"highlight": {"rim": 0.0}, "brow": {"rim": 0.0}, "lash": {"rim": 0.0}, "eyeline": {"rim": 0.0},
 	"hair": {"shade": Color(0.55, 0.58, 0.86), "threshold": 0.45, "rim": 0.7},
 	"blade": {"glow": 3.0},
+	"fringe": {"shade": BLOND_SHADE, "threshold": 0.45, "cast_shadow": 0.0},
+	"lock": {"shade": BLOND_SHADE, "threshold": 0.45, "cast_shadow": 0.0},
+	"lining": {"rim": 0.0}, "cape_in": {"rim": 0.0},
 }
+
+## Schattenfarbe, Rim Light und Linien. Die Vorgaben gehören zum Neon-Helden.
+@export var shade := Color(0.50, 0.47, 0.72)
+@export var rim_color := Color(0.45, 0.75, 1.0)
+@export var rim := 0.5
+@export var outline_color := Color(0.025, 0.02, 0.05)
+@export var outline_width := 0.003
+@export_range(0.0, 1.0) var anger := 0.45
+@export_range(0.0, 1.0) var glare := 0.0
 
 @onready var player: AnimationPlayer = find_children("*", "AnimationPlayer", true, false)[0]
 @onready var skeleton: Skeleton3D = find_children("*", "Skeleton3D", true, false)[0]
@@ -26,10 +41,14 @@ const LOOK := {
 
 var _outline := ShaderMaterial.new()
 var _blink := 2.0
+var _ghosts: Array[HeroGhost] = []
+var _next_ghost := 0
 
 
 func _ready() -> void:
 	_outline.shader = OUTLINE
+	_outline.set_shader_parameter("color", outline_color)
+	_outline.set_shader_parameter("width", outline_width)
 	var cache := {}
 	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		for i in mesh.mesh.get_surface_count():
@@ -38,7 +57,9 @@ func _ready() -> void:
 				cache[source] = _toon(source)
 			mesh.set_surface_override_material(i, cache[source])
 	_add_springs()
-	expression("brow_angry", 0.45)
+	_add_ghosts()
+	expression("brow_angry", anger)
+	expression("angry", glare)
 
 
 func play(animation: StringName, blend := 0.12, speed := 1.0) -> void:
@@ -52,18 +73,12 @@ func restart(animation: StringName, blend := 0.12, speed := 1.0, from := 0.0) ->
 	player.seek(from, true)
 
 
-## Eingefrorene Kopien der jetzigen Haltung, z. B. als Nachbilder beim Dash.
-func make_ghosts(material: Material) -> Array[MeshInstance3D]:
-	var ghosts: Array[MeshInstance3D] = []
-	if DisplayServer.get_name() == "headless":  # ohne Grafik lässt sich keine Haltung backen
-		return ghosts
-	for mesh: MeshInstance3D in skeleton.find_children("*", "MeshInstance3D", false, false):
-		var ghost := MeshInstance3D.new()
-		ghost.mesh = mesh.bake_mesh_from_current_skeleton_pose()
-		ghost.material_override = material
-		ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		ghosts.append(ghost)
-	return ghosts
+## Lässt ein Nachbild der jetzigen Haltung stehen, z. B. beim Dash.
+func spawn_ghost(material: ShaderMaterial, strength: float, fade: float) -> void:
+	if _ghosts.is_empty():  # ohne Grafik gibt es keine Nachbilder
+		return
+	_next_ghost = (_next_ghost + 1) % _ghosts.size()
+	_ghosts[_next_ghost].show_pose(skeleton.global_transform, material, strength, fade)
 
 
 ## Formen: angry, joy, surprised, brow_angry, blink, mouth_angry, mouth_open
@@ -86,6 +101,9 @@ func _toon(source: BaseMaterial3D) -> ShaderMaterial:
 	mat.set_shader_parameter("albedo", source.albedo_color)
 	if source.emission_enabled:
 		mat.set_shader_parameter("glow_tex", source.emission_texture)
+	mat.set_shader_parameter("shade", shade)
+	mat.set_shader_parameter("rim_color", rim_color)
+	mat.set_shader_parameter("rim", rim)
 	var look: Dictionary = LOOK.get(source.resource_name, {})
 	for key: String in look:
 		mat.set_shader_parameter(key, look[key])
@@ -94,6 +112,16 @@ func _toon(source: BaseMaterial3D) -> ShaderMaterial:
 	else:
 		mat.next_pass = _outline
 	return mat
+
+
+func _add_ghosts() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	for i in GHOSTS:
+		var ghost := HeroGhost.new()
+		add_child(ghost)
+		ghost.setup(skeleton.find_children("*", "MeshInstance3D", false, false))
+		_ghosts.append(ghost)
 
 
 func _add_springs() -> void:
@@ -114,6 +142,10 @@ func _add_springs() -> void:
 			_spring(sim, bone, 0.02, 0.35, 0.45, 2.2)
 		elif bone_name.begins_with("Coat") and bone_name.ends_with("_0"):
 			_spring(sim, bone, 0.035, 0.9, 0.5, 2.6)
+		elif bone_name.begins_with("Cape") and bone_name.ends_with("_0"):
+			_spring(sim, bone, 0.03, 1.6, 0.75, 1.2)
+		elif bone_name == "Charm_0":
+			_spring(sim, bone, 0.012, 0.6, 0.4, 3.0)
 
 
 func _spring(sim: SpringBoneSimulator3D, bone: int, radius: float, stiffness: float, drag: float, gravity: float) -> void:

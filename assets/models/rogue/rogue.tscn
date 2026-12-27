@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/rogue/rogue.glb" id="1"]
+[ext_resource type="Script" path="res://assets/models/hero/hero.gd" id="2"]
+
+[node name="Rogue" instance=ExtResource("1")]
+script = ExtResource("2")
+shade = Color(0.5, 0.38, 0.42, 1)
+rim_color = Color(1, 0.62, 0.42, 1)
+rim = 0.35
+outline_color = Color(0.035, 0.015, 0.015, 1)
+outline_width = 0.0042
+anger = 1.0
+glare = 0.3

@@ -41,6 +41,10 @@ CLIPS = {
 FACE_KEEP = {"Fcl_ALL_Angry": "angry", "Fcl_ALL_Joy": "joy", "Fcl_ALL_Surprised": "surprised", "Fcl_BRW_Angry": "brow_angry",
              "Fcl_EYE_Close": "blink", "Fcl_MTH_Angry": "mouth_angry", "Fcl_MTH_A": "mouth_open"}
 
+SHORT = {"Brow": "brow", "Mouth": "mouth", "Iris": "iris", "Highlight": "highlight", "EyeWhite": "eyewhite",
+         "Eyelash": "lash", "Eyeline": "eyeline", "Face_00_SKIN": "face", "Body": "skin", "Tops": "jacket",
+         "Bottoms": "pants", "Shoes": "shoes", "HAIR": "hair"}
+
 
 def smooth(a, b, x):
     t = np.clip((x - a) / (b - a), 0, 1)
@@ -219,6 +223,8 @@ def cloth(kind, h=512, w=128):
 
 
 class Hero:
+    cloth = staticmethod(cloth)
+
     def __init__(self, vrm):
         self.src = Reader(vrm)
         j = self.src.j
@@ -286,36 +292,52 @@ class Hero:
             self.skin_meshes.append(i)
 
     # ----- vorhandene Figur -----
-    def base(self):
+    def parts(self, m):
+        """Teile eines Meshs, je Material zusammengefasst: (Material, P, N, UV, J, W, F, Formen)."""
         s, j = self.src, self.src.j
+        groups = {}
+        for p in m["primitives"]:
+            groups.setdefault(p["material"], []).append(p)
+        for mi, ps in groups.items():
+            mat = j["materials"][mi]
+            if "EyeExtra" in mat["name"]:
+                continue
+            cols, faces, base = {k: [] for k in ("POSITION", "NORMAL", "TEXCOORD_0", "JOINTS_0", "WEIGHTS_0")}, [], 0
+            morphs = {}
+            for p in ps:
+                f = s.acc(p["indices"]).ravel().astype(int)
+                used, inv = np.unique(f, return_inverse=True)
+                for k in cols:
+                    cols[k].append(s.acc(p["attributes"][k])[used])
+                faces.append(inv.reshape(-1, 3) + base)
+                base += len(used)
+                for ti, t in enumerate(p.get("targets", [])):
+                    full = p["extras"]["targetNames"][ti]
+                    key = next((v for k, v in FACE_KEEP.items() if full.endswith(k)), None)
+                    if key:
+                        morphs.setdefault(key, []).append((s.acc(t["POSITION"])[used], s.acc(t["NORMAL"])[used]))
+            P, N, UV, J, W = (np.concatenate(cols[k]) for k in cols)
+            tg = {n: tuple(np.concatenate([x[k] for x in v]) for k in (0, 1)) for n, v in morphs.items()}
+            yield mat, P.astype(float), N, UV, J, W, np.concatenate(faces), tg
+
+    def texture(self, mat):
+        j = self.src.j
+        t = j["textures"][mat["pbrMetallicRoughness"]["baseColorTexture"]["index"]]["source"]
+        return Image.open(io.BytesIO(self.src.view(j["images"][t]["bufferView"]))).convert("RGBA")
+
+    def face_outline(self, UV):
+        """Linienstärke je Punkt aus der Maske, die VRoid fürs Gesicht mitliefert."""
+        img = next(i for i in self.src.j["images"] if i["name"].endswith("Face_00_out"))
+        mask = np.asarray(Image.open(io.BytesIO(self.src.view(img["bufferView"]))).convert("L"), float) / 255
+        ij = np.clip((UV * [mask.shape[1], mask.shape[0]]).astype(int), 0, mask.shape[0] - 1)
+        return mask[ij[:, 1], ij[:, 0]] * 0.6
+
+    def base(self):
         paint = {"Tops": paint_top, "Bottoms": paint_bottom, "Shoes": paint_shoe, "Body": paint_body, "HAIR": paint_hair, "EyeIris": paint_iris}
-        for m in j["meshes"]:
-            groups = {}
-            for p in m["primitives"]:
-                groups.setdefault(p["material"], []).append(p)
+        for m in self.src.j["meshes"]:
             prims, names = [], None
-            for mi, ps in groups.items():
-                mat = j["materials"][mi]
+            for mat, P, N, UV, J, W, F, morphs in self.parts(m):
                 name = mat["name"]
-                if "EyeExtra" in name:
-                    continue
-                cols, faces, base = {k: [] for k in ("POSITION", "NORMAL", "TEXCOORD_0", "JOINTS_0", "WEIGHTS_0")}, [], 0
-                morphs = {}
-                for p in ps:
-                    f = s.acc(p["indices"]).ravel().astype(int)
-                    used, inv = np.unique(f, return_inverse=True)
-                    for k in cols:
-                        cols[k].append(s.acc(p["attributes"][k])[used])
-                    faces.append(inv.reshape(-1, 3) + base)
-                    base += len(used)
-                    for ti, t in enumerate(p.get("targets", [])):
-                        full = p["extras"]["targetNames"][ti]
-                        key = next((v for k, v in FACE_KEEP.items() if full.endswith(k)), None)
-                        if key:
-                            morphs.setdefault(key, []).append((s.acc(t["POSITION"])[used], s.acc(t["NORMAL"])[used]))
-                P, N, UV, J, W = (np.concatenate(cols[k]) for k in cols)
-                F = np.concatenate(faces)
-                P = P.astype(float)
                 if "Bottoms" in name:
                     P = self.taper_legs(P)
                 if "Body" in name:  # Beine unter der engeren Hose mitziehen
@@ -325,31 +347,25 @@ class Hero:
                     P = self.bulk_shoes(P)
                 if "Tops" in name:
                     P = self.taper_sleeves(P)
-                pbr = mat["pbrMetallicRoughness"]
-                img = Image.open(io.BytesIO(s.view(j["images"][j["textures"][pbr["baseColorTexture"]["index"]]["source"]]["bufferView"]))).convert("RGBA")
+                img = self.texture(mat)
                 a = np.asarray(img, float) / 255
                 fn, glow = next((v for k, v in paint.items() if k in name), None), None
                 rgb = a[..., :3]
                 if fn:
                     need = fn not in (paint_hair, paint_iris)
                     rgb, glow = fn(rgb, bake(img.size, F, UV, P) if need else None)
-                factor = pbr.get("baseColorFactor", [1, 1, 1, 1])
+                factor = mat["pbrMetallicRoughness"].get("baseColorFactor", [1, 1, 1, 1])
                 if any(k in name for k in ("Brow", "Eyelash", "Eyeline")):
                     factor = [0.05, 0.05, 0.09, 1]
                 face_part = any(k in name for k in ("Eye", "Brow", "Mouth"))
                 outline = 0.0 if face_part else 0.45 if "HAIR" in name else 1.0
                 if "Face_00_SKIN" in name:
-                    mask = np.asarray(Image.open(io.BytesIO(s.view(j["images"][11]["bufferView"]))).convert("L"), float) / 255
-                    ij = np.clip((UV * [mask.shape[1], mask.shape[0]]).astype(int), 0, mask.shape[0] - 1)
-                    outline = mask[ij[:, 1], ij[:, 0]] * 0.6
-                short = next(v for k, v in {"Brow": "brow", "Mouth": "mouth", "Iris": "iris", "Highlight": "highlight", "EyeWhite": "eyewhite",
-                             "Eyelash": "lash", "Eyeline": "eyeline", "Face_00_SKIN": "face", "Body": "skin", "Tops": "jacket",
-                             "Bottoms": "pants", "Shoes": "shoes", "HAIR": "hair"}.items() if k in name)
+                    outline = self.face_outline(UV)
+                short = next(v for k, v in SHORT.items() if k in name)
                 rgba = np.dstack([rgb, a[..., 3]]) if mat.get("alphaMode", "OPAQUE") != "OPAQUE" else rgb
                 mm = self.material(short, rgba, glow, mat.get("alphaMode", "OPAQUE"), factor, double=short in ("jacket", "hair", "pants"))
                 names = list(morphs) or names
-                tg = [tuple(np.concatenate([x[k] for x in morphs[n]]) for k in (0, 1)) for n in morphs]
-                prims.append(self.prim(mm, P, N, UV, F, outline, J, W, tg))
+                prims.append(self.prim(mm, P, N, UV, F, outline, J, W, morphs.values()))
             self.mesh(m["name"].split(".")[0], prims, extras=names)
 
     @staticmethod
@@ -434,8 +450,8 @@ class Hero:
         self.mesh("Outfit", prims)
 
     def katana(self):
-        blade, grip = self.material("blade", *cloth("blade")), self.material("grip", *cloth("grip"))
-        metal = self.material("metal", *cloth("metal"))
+        blade, grip = self.material("blade", *self.cloth("blade")), self.material("grip", *self.cloth("grip"))
+        metal = self.material("metal", *self.cloth("metal"))
         n = 24
         x, y = np.tile([1.0, 0, 0], (n, 1)), np.tile([0, 1.0, 0], (n, 1))
         origin = np.array([0.070, -0.030, 0.0])

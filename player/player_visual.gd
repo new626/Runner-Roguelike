@@ -57,7 +57,7 @@ func _physics_process(delta: float) -> void:
 		_ghost_left -= delta
 		if _ghost_left <= 0.0:
 			_ghost_left = GHOST_INTERVAL
-			_spawn_ghost()
+			_hero.spawn_ghost(ghost_material, 1.0, GHOST_FADE)
 	else:
 		_ghost_left = 0.0
 
@@ -122,15 +122,3 @@ func _on_attack_started(attack: AttackData) -> void:
 	var clip: Array = ATTACKS[attack.animation]
 	_one_shot_left = 0.0
 	_hero.restart(clip[0], 0.05, clip[2], clip[1])
-
-
-func _spawn_ghost() -> void:
-	var material: ShaderMaterial = ghost_material.duplicate()
-	material.set_shader_parameter("strength", 1.0)
-	for ghost in _hero.make_ghosts(material):
-		_player.add_sibling(ghost)
-		ghost.global_transform = _hero.skeleton.global_transform
-		ghost.reset_physics_interpolation()
-		var tween := ghost.create_tween()
-		tween.tween_property(material, "shader_parameter/strength", 0.0, GHOST_FADE)
-		tween.tween_callback(ghost.queue_free)
