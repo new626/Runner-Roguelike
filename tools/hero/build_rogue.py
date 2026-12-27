@@ -52,7 +52,7 @@ class Rogue(Hero):
     def __init__(self, vrm):
         super().__init__(vrm)
         self.mats = {}
-        self.prims = []
+        self.pieces = {}
 
     def mat(self, name):
         if name not in self.mats:
@@ -147,7 +147,15 @@ class Rogue(Hero):
         else:
             P, N, UV, F = part
             J, W = weights if weights is not None else self.near(P)
-        self.prims.append(self.prim(self.mat(mat), P, N, UV, F, outline, J, W))
+        self.pieces.setdefault(mat, []).append((P, N, UV, J, W, np.broadcast_to(outline, len(P)), F))
+
+    def outfit(self):
+        """Ein Teil je Material: weniger Zeichenaufrufe im Spiel."""
+        prims = []
+        for mat, parts in self.pieces.items():
+            P, N, UV, J, W, outline, F = join(*parts)
+            prims.append(self.prim(self.mat(mat), P, N, UV, F, outline, J, W))
+        self.mesh("Outfit", prims)
 
     def on_body(self, x, y, front=True, lift=0.0):
         """Punkt, Normale und Gewichte der Körperoberfläche vorn bei (x, y)."""
@@ -439,7 +447,7 @@ if __name__ == "__main__":
     rogue.head()
     rogue.cape()
     rogue.gear()
-    rogue.mesh("Outfit", rogue.prims)
+    rogue.outfit()
     rogue.katana()
     rogue.animations(Path(sys.argv[2]) / "static/assets/human/animations")
     Path(sys.argv[3]).parent.mkdir(parents=True, exist_ok=True)

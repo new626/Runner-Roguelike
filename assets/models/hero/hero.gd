@@ -7,6 +7,8 @@ const TOON := preload("res://shaders/toon.gdshader")
 const TOON_BLEND := preload("res://shaders/toon_blend.gdshader")
 const OUTLINE := preload("res://shaders/outline.gdshader")
 const SKIN_SHADE := Color(0.88, 0.58, 0.62)
+## So viele Nachbilder können gleichzeitig zu sehen sein.
+const GHOSTS := 8
 const BLOND_SHADE := Color(0.80, 0.56, 0.46)
 ## Werte je Material, die vom Standard im Shader abweichen.
 const LOOK := {
@@ -39,6 +41,8 @@ const LOOK := {
 
 var _outline := ShaderMaterial.new()
 var _blink := 2.0
+var _ghosts: Array[HeroGhost] = []
+var _next_ghost := 0
 
 
 func _ready() -> void:
@@ -53,6 +57,7 @@ func _ready() -> void:
 				cache[source] = _toon(source)
 			mesh.set_surface_override_material(i, cache[source])
 	_add_springs()
+	_add_ghosts()
 	expression("brow_angry", anger)
 	expression("angry", glare)
 
@@ -68,18 +73,12 @@ func restart(animation: StringName, blend := 0.12, speed := 1.0, from := 0.0) ->
 	player.seek(from, true)
 
 
-## Eingefrorene Kopien der jetzigen Haltung, z. B. als Nachbilder beim Dash.
-func make_ghosts(material: Material) -> Array[MeshInstance3D]:
-	var ghosts: Array[MeshInstance3D] = []
-	if DisplayServer.get_name() == "headless":  # ohne Grafik lässt sich keine Haltung backen
-		return ghosts
-	for mesh: MeshInstance3D in skeleton.find_children("*", "MeshInstance3D", false, false):
-		var ghost := MeshInstance3D.new()
-		ghost.mesh = mesh.bake_mesh_from_current_skeleton_pose()
-		ghost.material_override = material
-		ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		ghosts.append(ghost)
-	return ghosts
+## Lässt ein Nachbild der jetzigen Haltung stehen, z. B. beim Dash.
+func spawn_ghost(material: ShaderMaterial, strength: float, fade: float) -> void:
+	if _ghosts.is_empty():  # ohne Grafik gibt es keine Nachbilder
+		return
+	_next_ghost = (_next_ghost + 1) % _ghosts.size()
+	_ghosts[_next_ghost].show_pose(skeleton.global_transform, material, strength, fade)
 
 
 ## Formen: angry, joy, surprised, brow_angry, blink, mouth_angry, mouth_open
@@ -115,6 +114,16 @@ func _toon(source: BaseMaterial3D) -> ShaderMaterial:
 	return mat
 
 
+func _add_ghosts() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	for i in GHOSTS:
+		var ghost := HeroGhost.new()
+		add_child(ghost)
+		ghost.setup(skeleton.find_children("*", "MeshInstance3D", false, false))
+		_ghosts.append(ghost)
+
+
 func _add_springs() -> void:
 	var sim := SpringBoneSimulator3D.new()
 	skeleton.add_child(sim)
@@ -134,7 +143,7 @@ func _add_springs() -> void:
 		elif bone_name.begins_with("Coat") and bone_name.ends_with("_0"):
 			_spring(sim, bone, 0.035, 0.9, 0.5, 2.6)
 		elif bone_name.begins_with("Cape") and bone_name.ends_with("_0"):
-			_spring(sim, bone, 0.03, 1.6, 0.5, 1.2)
+			_spring(sim, bone, 0.03, 1.6, 0.75, 1.2)
 		elif bone_name == "Charm_0":
 			_spring(sim, bone, 0.012, 0.6, 0.4, 3.0)
 

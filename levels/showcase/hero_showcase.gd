@@ -43,6 +43,7 @@ var _z := 0.0
 var _hit_stop := 0.0
 var _shake := 0.0
 var _ghost_left := 0.0
+var _ghost_material := ShaderMaterial.new()
 var _hits_done := 0
 var _drones: Array[Node3D] = []
 var _camera_position := Vector3.ZERO
@@ -58,6 +59,8 @@ func _ready() -> void:
 	seed(7)
 	_trail.blade = _hero.katana
 	_trail.color = Color(1.0, 0.22, 0.1)
+	_ghost_material.shader = preload("res://shaders/ghost.gdshader")
+	_ghost_material.set_shader_parameter("color", Color(1.0, 0.16, 0.08))
 	_build_city()
 	_hero.play(&"idle", 0.0)
 
@@ -122,7 +125,7 @@ func _effects(delta: float) -> void:
 		_ghost_left -= delta
 		if _ghost_left <= 0.0:
 			_ghost_left = 0.05 if state == "dash" else 0.11
-			_ghost()
+			_hero.spawn_ghost(_ghost_material, 0.8, 0.32)
 	_hero.expression("mouth_angry", 1.0 if state in ["dash", "combo"] else 0.0)
 	if _hits_done < HITS.size() and _time >= HITS[_hits_done][0]:
 		var last := _hits_done == HITS.size() - 1
@@ -134,19 +137,6 @@ func _effects(delta: float) -> void:
 	for i in range(_hits_done, _drones.size()):
 		_drones[i].rotation.y += delta * 1.5
 		_drones[i].position.y = 1.25 + sin(_time * 2.4 + i * 2.0) * 0.08
-
-
-func _ghost() -> void:
-	var material := ShaderMaterial.new()
-	material.shader = preload("res://shaders/ghost.gdshader")
-	material.set_shader_parameter("color", Color(1.0, 0.16, 0.08))
-	material.set_shader_parameter("strength", 0.8)
-	for ghost in _hero.make_ghosts(material):
-		add_child(ghost)
-		ghost.global_transform = _hero.skeleton.global_transform
-		var tween := ghost.create_tween()
-		tween.tween_property(material, "shader_parameter/strength", 0.0, 0.32)
-		tween.tween_callback(ghost.queue_free)
 
 
 func _burst(at: Vector3, big: bool) -> void:
