@@ -48,6 +48,7 @@ size = Vector2(2, 2)
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_vivmo")
+home_scene = "res://levels/kammer/kammer.tscn"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("env")

@@ -5,6 +5,7 @@ const STATE_NAMES := {
 	&"Ground": "Boden", &"Air": "Luft", &"Dash": "Dash",
 	&"Attack": "Angriff", &"LevelTurn": "Ebenenwechsel",
 	&"WallRun": "Wallrun", &"Hurt": "Getroffen", &"Slide": "Rutschen",
+	&"Wake": "Aufwachen",
 }
 const COMBO_TIMEOUT := 1.5
 
@@ -19,6 +20,8 @@ var _combo_left := 0.0
 @onready var _help: Label = $Help
 @onready var _weapon: Label = $Weapon
 @onready var _message: Label = $Message
+@onready var _shards: Label = $Shards
+@onready var _fade: ColorRect = $Fade
 
 
 func _process(delta: float) -> void:
@@ -26,7 +29,9 @@ func _process(delta: float) -> void:
 	if _combo_left <= 0.0:
 		_hits = 0
 	_combo.text = "%d Treffer" % _hits if _hits > 0 else ""
+	_shards.text = "Runensplitter  %d" % Progress.shards
 	if player:
+		_health.max_value = player.max_health
 		_health.value = player.health
 		_weapon.text = player.weapon.display_name
 		_status.text = "%s   %.1f m/s%s\nKamera: %s" % [
@@ -43,6 +48,13 @@ func add_hit() -> void:
 
 func toggle_help() -> void:
 	_help.visible = not _help.visible
+
+
+## Schwarzblende: 1 = schwarz, 0 = Bild frei. Neue Szenen beginnen schwarz.
+func fade(to: float, duration: float, delay := 0.0) -> Tween:
+	var tween := create_tween()
+	tween.tween_property(_fade, "color:a", to, duration).set_delay(delay)
+	return tween
 
 
 func show_message(text: String) -> void:

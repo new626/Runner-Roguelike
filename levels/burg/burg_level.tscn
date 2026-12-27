@@ -70,6 +70,8 @@ position = Vector3(0, 0.05, -135.2)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("3")
+message = "Die Burg liegt hinter dir"
+next_scene = "res://levels/kammer/kammer.tscn"
 
 [node name="Shape" type="CollisionShape3D" parent="Ziel"]
 position = Vector3(0, 2.0, 0)

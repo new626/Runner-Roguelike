@@ -37,8 +37,12 @@ func _check_knight(main: Node3D) -> void:
 
 
 func _run() -> void:
+	Progress.path = "user://test_progress.json"  # nicht den echten Spielstand
+	DirAccess.remove_absolute(Progress.path)
+	Progress.load_file()
 	var main: Node3D = load("res://levels/burg/burg.tscn").instantiate()
 	root.add_child(main)
+	main.home_scene = ""  # der Weg zurück in die Kammer steht in run_kammer_test.gd
 	player = main.player
 	await _check_knight(main)
 	for spawn: Node in get_nodes_in_group("enemy_spawns"):

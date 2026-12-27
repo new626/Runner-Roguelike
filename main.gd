@@ -1,7 +1,11 @@
 extends Node3D
 ## Verdrahtet Figur, Kamera, Ebenen und HUD.
 
+## Dorthin führen Tod und Neustart. Leer = es geht am Checkpoint weiter.
+@export_file("*.tscn") var home_scene := ""
+
 var _checkpoint: Checkpoint
+var _is_leaving := false
 
 @onready var player: Player = $Player
 @onready var camera_rig: CameraRig = $CameraRig
@@ -14,18 +18,25 @@ func _ready() -> void:
 	hud.player = player
 	player.hit_landed.connect(_on_hit_landed)
 	player.hurt.connect(func(_damage: int) -> void: camera_rig.shake(0.35))
-	player.died.connect(_respawn)
+	player.weapon_changed.connect(func(weapon: WeaponData) -> void: Progress.choose_weapon(player.weapons.find(weapon)))
+	player.died.connect(_on_died)
+	for enemy: Node in get_tree().get_nodes_in_group(&"lock_on"):
+		if enemy is MeleeEnemy:
+			# Nach einem Sturz stehen Gegner wieder auf. Splitter gibt es trotzdem nur einmal.
+			enemy.died.connect(Progress.add_shards.bind(enemy.stats.shards), CONNECT_ONE_SHOT)
+			enemy.died.connect(func() -> void: player.heal(Progress.bonus(&"harvest")))
 	for checkpoint: Checkpoint in get_tree().get_nodes_in_group(&"checkpoints"):
 		checkpoint.reached.connect(func(reached: Checkpoint) -> void: _checkpoint = reached)
 	for transition: LevelTransition in get_tree().get_nodes_in_group(&"transitions"):
 		transition.entered.connect(_on_transition_entered)
 	for goal: Goal in get_tree().get_nodes_in_group(&"goals"):
-		goal.reached.connect(hud.show_message.bind("Ende der Teststrecke\nR startet neu"))
+		goal.reached.connect(_on_goal_reached.bind(goal))
 	restart()
+	hud.fade(0.0, 0.8)
 
 
 func _physics_process(_delta: float) -> void:
-	if camera_rig.is_turning:
+	if camera_rig.is_turning or _is_leaving:
 		return
 	if player.global_position.y < _checkpoint.global_position.y - _checkpoint.max_fall:
 		_respawn()
@@ -33,7 +44,10 @@ func _physics_process(_delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"restart"):
-		restart()
+		if home_scene:
+			_leave_to(home_scene)
+		else:
+			restart()
 	elif event.is_action_pressed(&"toggle_help"):
 		hud.toggle_help()
 	elif event.is_action_pressed(&"toggle_hitbox"):
@@ -61,6 +75,31 @@ func start_at(level: int) -> void:
 func _respawn() -> void:
 	player.respawn(_checkpoint.global_transform)
 	camera_rig.snap_to_target(_checkpoint.global_rotation.y)
+	if _checkpoint.wakes_up:
+		player.change_state(&"Wake")
+
+
+func _on_died() -> void:
+	if home_scene:
+		_leave_to(home_scene)
+	else:
+		_respawn()
+
+
+func _on_goal_reached(goal: Goal) -> void:
+	if _is_leaving:
+		return
+	hud.show_message(goal.message)
+	if goal.next_scene:
+		_leave_to(goal.next_scene, 1.5 if goal.message else 0.0)
+
+
+func _leave_to(scene: String, delay := 0.0) -> void:
+	if _is_leaving:
+		return
+	_is_leaving = true
+	await hud.fade(1.0, 0.4, delay).finished
+	get_tree().change_scene_to_file(scene)
 
 
 func _on_transition_entered() -> void:

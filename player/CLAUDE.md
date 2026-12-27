@@ -9,4 +9,4 @@
 - Bewegungswerte stehen in `movement_stats.tres`.
 - Wallrun: dieselbe Wand zählt erst nach einer Landung oder einer anderen Wand wieder (`wall_normal`).
 - Rutschen: Kollision 0,9 m statt 1,8 m hoch (`is_low`). Aufgestanden wird erst, wenn `can_stand()` stimmt, auch nach einem Treffer. Durchgänge zum Rutschen haben 1,1 m Höhe.
-- Treffer kommen über `take_hit()` (Zustand Hurt, danach kurz geschützt). Nach dem Tod setzt `main.gd` die Figur an den letzten Checkpoint; `respawned` weckt auch die Gegner neu.
+- Treffer kommen über `take_hit()` (Zustand Hurt, danach kurz geschützt). Nach dem Tod geht es in die Startkammer, ohne `home_scene` an den letzten Checkpoint (`main.gd`); `respawned` weckt auch die Gegner neu.

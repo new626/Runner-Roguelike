@@ -1,0 +1,112 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://main.gd" id="1_vivmo"]
+[ext_resource type="Script" path="res://levels/kammer/kammer.gd" id="2"]
+[ext_resource type="Script" path="res://levels/checkpoint.gd" id="16"]
+[ext_resource type="Script" path="res://levels/goal.gd" id="17"]
+[ext_resource type="Shader" path="res://shaders/castle_sky.gdshader" id="3"]
+[ext_resource type="Shader" path="res://shaders/ink_lines.gdshader" id="4"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="5_cegan"]
+[ext_resource type="Script" path="res://player/player.gd" id="6_82xsv"]
+[ext_resource type="Resource" path="res://player/movement_stats.tres" id="7_getpj"]
+[ext_resource type="PackedScene" path="res://camera/camera_rig.tscn" id="12_lswn8"]
+[ext_resource type="Script" path="res://camera/camera_rig.gd" id="13_a6jrf"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="14_xuqvo"]
+[ext_resource type="Script" path="res://ui/hud.gd" id="15_qsp4k"]
+
+[sub_resource type="ShaderMaterial" id="sky_mat"]
+shader = ExtResource("3")
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.58, 0.58, 0.78, 1)
+ambient_light_energy = 0.16
+glow_enabled = true
+glow_intensity = 0.55
+glow_bloom = 0.02
+glow_hdr_threshold = 1.05
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.38, 0.44, 0.57, 1)
+fog_depth_begin = 14.0
+fog_depth_end = 260.0
+fog_depth_curve = 0.8
+fog_height = -9.0
+fog_height_density = 0.16
+fog_sky_affect = 0.0
+
+[sub_resource type="ShaderMaterial" id="ink"]
+render_priority = -10
+shader = ExtResource("4")
+
+[sub_resource type="QuadMesh" id="quad"]
+material = SubResource("ink")
+size = Vector2(2, 2)
+
+[sub_resource type="BoxShape3D" id="start"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxShape3D" id="tor"]
+size = Vector3(4, 4, 2)
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_vivmo")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Mond" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-34, 8, 0)
+light_color = Color(0.82, 0.88, 1, 1)
+light_energy = 1.15
+shadow_enabled = true
+directional_shadow_max_distance = 70.0
+
+[node name="Ebene1" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Start" type="Area3D" parent="Ebene1"]
+position = Vector3(0, 0.05, 1.5)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("16")
+wakes_up = true
+
+[node name="Shape" type="CollisionShape3D" parent="Ebene1/Start"]
+position = Vector3(0, 1, 0)
+shape = SubResource("start")
+
+[node name="Tor" type="Area3D" parent="Ebene1"]
+position = Vector3(0, 0, -16)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("17")
+message = ""
+next_scene = "res://levels/burg/burg.tscn"
+
+[node name="Shape" type="CollisionShape3D" parent="Ebene1/Tor"]
+position = Vector3(0, 2, 0)
+shape = SubResource("tor")
+
+[node name="Konturen" type="MeshInstance3D" parent="."]
+extra_cull_margin = 16384.0
+mesh = SubResource("quad")
+
+[node name="Player" type="CharacterBody3D" parent="." instance=ExtResource("5_cegan")]
+collision_layer = 2
+collision_mask = 5
+floor_snap_length = 0.3
+script = ExtResource("6_82xsv")
+stats = ExtResource("7_getpj")
+
+[node name="CameraRig" type="Node3D" parent="." instance=ExtResource("12_lswn8")]
+process_physics_priority = 10
+script = ExtResource("13_a6jrf")
+
+[node name="Hud" type="CanvasLayer" parent="." instance=ExtResource("14_xuqvo")]
+script = ExtResource("15_qsp4k")

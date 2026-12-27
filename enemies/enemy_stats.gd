@@ -4,6 +4,8 @@ extends Resource
 
 @export var max_health := 120
 ## So viel Schaden kurz hintereinander bringt ihn ins Wanken und bricht seinen Angriff ab.
+## Runensplitter, die er beim ersten Sieg je Lauf hinterlässt.
+@export var shards := 1
 @export var poise := 40
 @export var poise_recovery := 12.0
 @export var stagger_time := 0.9

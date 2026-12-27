@@ -46,6 +46,7 @@ func _ready() -> void:
 	_player.attack_started.connect(_on_attack_started)
 	_player.weapon_changed.connect(_show_weapon)
 	_player.slid.connect(_on_slid)
+	_player.woke.connect(_on_woke)
 	_show_weapon(_player.weapons[0])
 
 
@@ -121,6 +122,8 @@ func _on_jumped(is_double: bool) -> void:
 
 
 func _on_landed(fall_speed: float) -> void:
+	if _player.state.name == &"Wake":
+		return
 	_one_shot_left = 0.0
 	if fall_speed > 8.0:
 		_dust.restart()
@@ -131,6 +134,12 @@ func _on_landed(fall_speed: float) -> void:
 func _on_slid() -> void:
 	_one_shot(&"slide_start", 0.18, 0.05, 2.5)
 	_dust.restart()
+
+
+## Aufstehen ist die Sterbebewegung rückwärts.
+func _on_woke(duration: float) -> void:
+	_hero.player.stop(true)
+	_hero.player.play(&"death", 0.0, -_hero.player.get_animation(&"death").length / duration, true)
 
 
 func _show_weapon(weapon: WeaponData) -> void:

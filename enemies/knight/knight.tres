@@ -52,6 +52,7 @@ lunge_speed = 24.0
 [resource]
 script = ExtResource("1")
 max_health = 240
+shards = 15
 poise = 80
 walk_speed = 3.4
 run_speed = 9.0

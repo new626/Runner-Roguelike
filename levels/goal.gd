@@ -3,6 +3,10 @@ extends Area3D
 
 signal reached
 
+@export_multiline var message := "Ende der Teststrecke\nR startet neu"
+## Szene, in die das Ziel führt. Leer = nur die Nachricht.
+@export_file("*.tscn") var next_scene := ""
+
 
 func _ready() -> void:
 	add_to_group(&"goals")

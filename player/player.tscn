@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://player/states/slide_state.gd" id="18_slide"]
 [ext_resource type="Script" path="res://player/states/wall_run_state.gd" id="17_wall"]
 [ext_resource type="Script" path="res://player/states/hurt_state.gd" id="18_hurt"]
+[ext_resource type="Script" path="res://player/states/wake_state.gd" id="22_wake"]
 [ext_resource type="PackedScene" path="res://assets/models/veyra/veyra.tscn" id="14_hero"]
 [ext_resource type="Script" path="res://combat/blade_trail.gd" id="15_trail"]
 [ext_resource type="Script" path="res://combat/weapon_data.gd" id="19_weapon"]
@@ -332,6 +333,9 @@ script = ExtResource("17_wall")
 
 [node name="Hurt" type="Node" parent="States"]
 script = ExtResource("18_hurt")
+
+[node name="Wake" type="Node" parent="States"]
+script = ExtResource("22_wake")
 
 [node name="LevelTurn" type="Node" parent="States" unique_id=592413412]
 script = ExtResource("13_knn7v")

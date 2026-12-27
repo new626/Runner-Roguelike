@@ -9,6 +9,8 @@ signal weapon_changed(weapon: WeaponData)
 signal jumped(is_double: bool)
 signal landed(fall_speed: float)
 signal slid
+## Die Figur liegt am Boden und steht in dieser Zeit auf.
+signal woke(duration: float)
 signal hurt(damage: int)
 ## Die Sterbebewegung ist vorbei, jetzt darf neu gestartet werden.
 signal died
@@ -37,6 +39,9 @@ var camera_rig: CameraRig
 var state: PlayerState
 var weapon: WeaponData
 var facing_yaw := 0.0
+## MAX_HEALTH plus gekaufte Runen.
+var max_health := MAX_HEALTH
+var damage_factor := 1.0
 var health := MAX_HEALTH
 
 var coyote_left := 0.0
@@ -73,7 +78,8 @@ func _ready() -> void:
 	for child: PlayerState in _states.get_children():
 		child.player = self
 	hitbox.target_hit.connect(_on_target_hit)
-	_equip(weapons[0])
+	equip(weapons[Progress.weapon] if Progress.weapon < weapons.size() else weapons[0])
+	apply_progress()
 	change_state(&"Air")
 
 
@@ -127,7 +133,7 @@ func is_hit_stopped() -> bool:
 
 
 func respawn(at: Transform3D) -> void:
-	health = MAX_HEALTH
+	health = max_health
 	invulnerable_left = 0.0
 	change_state(&"Air")
 	wall_normal = Vector3.ZERO
@@ -146,6 +152,18 @@ func respawn(at: Transform3D) -> void:
 	_visual.rotation.y = facing_yaw
 	reset_physics_interpolation()
 	respawned.emit()
+
+
+## Übernimmt die gekauften Runen.
+func apply_progress() -> void:
+	max_health = MAX_HEALTH + Progress.bonus(&"life")
+	health = max_health
+	damage_factor = 1.0 + Progress.bonus(&"blade") / 100.0
+
+
+func heal(amount: int) -> void:
+	if is_alive():
+		health = mini(health + amount, max_health)
 
 
 #region Bewegung
@@ -373,10 +391,10 @@ func _try_switch_weapon() -> void:
 	if not _switch_queued or (state.name == &"Attack" and not chain_open):
 		return
 	_switch_queued = false
-	_equip(weapons[(weapons.find(weapon) + 1) % weapons.size()])
+	equip(weapons[(weapons.find(weapon) + 1) % weapons.size()])
 
 
-func _equip(next: WeaponData) -> void:
+func equip(next: WeaponData) -> void:
 	weapon = next
 	weapon_changed.emit(weapon)
 
@@ -399,7 +417,7 @@ func _on_target_hit(target: Node3D) -> void:
 	var push := target.global_position - global_position
 	push.y = 0.0
 	push = push.normalized() * _attack.knockback + Vector3.UP * _attack.knockback_up
-	target.take_hit(_attack.damage, push, _attack.hit_stop)
+	target.take_hit(roundi(_attack.damage * damage_factor), push, _attack.hit_stop)
 	_hit_stop_left = _attack.hit_stop
 	_animation.speed_scale = 0.0
 	hit_landed.emit(_attack)

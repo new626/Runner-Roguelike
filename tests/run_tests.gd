@@ -14,6 +14,9 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	Progress.path = "user://test_progress.json"  # nicht den echten Spielstand
+	DirAccess.remove_absolute(Progress.path)
+	Progress.load_file()
 	main = MAIN.instantiate()
 	root.add_child(main)
 	player = main.player
