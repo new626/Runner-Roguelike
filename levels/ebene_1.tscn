@@ -23,40 +23,40 @@ size = Vector3(9, 4, 3)
 [sub_resource type="BoxShape3D" id="BoxShape3D_dffuq"]
 size = Vector3(18, 4, 22)
 
-[node name="Ebene1" type="Node3D" unique_id=542719443]
+[node name="Ebene1" type="Node3D" unique_id=1857770649]
 
-[node name="Boden1" type="CSGBox3D" parent="." unique_id=2081635035]
+[node name="Boden1" type="CSGBox3D" parent="." unique_id=177879760]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -13)
 use_collision = true
 collision_mask = 0
 size = Vector3(9, 1, 42)
 material = ExtResource("1_gwpns")
 
-[node name="WandStart" type="CSGBox3D" parent="." unique_id=628527054]
+[node name="WandStart" type="CSGBox3D" parent="." unique_id=393024331]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 8.5)
 use_collision = true
 collision_mask = 0
 size = Vector3(9, 5, 1)
 material = ExtResource("2_7crtk")
 
-[node name="Block1" type="CSGBox3D" parent="." unique_id=123778792]
+[node name="Block1" type="CSGBox3D" parent="." unique_id=1828170705]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -20)
 use_collision = true
 collision_mask = 0
 size = Vector3(9, 1.4, 6)
 material = ExtResource("3_641mv")
 
-[node name="Start" type="Area3D" parent="." unique_id=1545897621]
+[node name="Start" type="Area3D" parent="." unique_id=297577443]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("4_o2477")
 
-[node name="Shape" type="CollisionShape3D" parent="Start" unique_id=85512364]
+[node name="Shape" type="CollisionShape3D" parent="Start" unique_id=613881365]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 shape = SubResource("BoxShape3D_85jme")
 
-[node name="SchildSprung" type="Label3D" parent="." unique_id=599309989]
+[node name="SchildSprung" type="Label3D" parent="." unique_id=1065679419]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -34)
 visibility_range_begin = 9.0
 visibility_range_end = 45.0
@@ -65,24 +65,24 @@ text = "Sprung"
 font_size = 160
 outline_size = 40
 
-[node name="Boden2" type="CSGBox3D" parent="." unique_id=339701600]
+[node name="Boden2" type="CSGBox3D" parent="." unique_id=1767991428]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -48)
 use_collision = true
 collision_mask = 0
 size = Vector3(9, 1, 18)
 material = ExtResource("1_gwpns")
 
-[node name="Checkpoint2" type="Area3D" parent="." unique_id=1428068113]
+[node name="Checkpoint2" type="Area3D" parent="." unique_id=1815997196]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -42)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("4_o2477")
 
-[node name="Shape" type="CollisionShape3D" parent="Checkpoint2" unique_id=32999105]
+[node name="Shape" type="CollisionShape3D" parent="Checkpoint2" unique_id=730613425]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 shape = SubResource("BoxShape3D_47wos")
 
-[node name="SchildDoppelsprung" type="Label3D" parent="." unique_id=1320216972]
+[node name="SchildDoppelsprung" type="Label3D" parent="." unique_id=1371141674]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -57)
 visibility_range_begin = 9.0
 visibility_range_end = 45.0
@@ -91,24 +91,24 @@ text = "Doppelsprung"
 font_size = 160
 outline_size = 40
 
-[node name="Boden3" type="CSGBox3D" parent="." unique_id=1115621311]
+[node name="Boden3" type="CSGBox3D" parent="." unique_id=1080386690]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -76)
 use_collision = true
 collision_mask = 0
 size = Vector3(9, 1, 18)
 material = ExtResource("1_gwpns")
 
-[node name="Checkpoint3" type="Area3D" parent="." unique_id=1976080309]
+[node name="Checkpoint3" type="Area3D" parent="." unique_id=2068261331]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -70)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("4_o2477")
 
-[node name="Shape" type="CollisionShape3D" parent="Checkpoint3" unique_id=1940121050]
+[node name="Shape" type="CollisionShape3D" parent="Checkpoint3" unique_id=1218060599]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 shape = SubResource("BoxShape3D_vh3we")
 
-[node name="SchildDash" type="Label3D" parent="." unique_id=444447444]
+[node name="SchildDash" type="Label3D" parent="." unique_id=1584970186]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -85)
 visibility_range_begin = 9.0
 visibility_range_end = 45.0
@@ -117,24 +117,24 @@ text = "Doppelsprung + Dash"
 font_size = 160
 outline_size = 40
 
-[node name="Boden4" type="CSGBox3D" parent="." unique_id=1898294023]
+[node name="Boden4" type="CSGBox3D" parent="." unique_id=682896962]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -118)
 use_collision = true
 collision_mask = 0
 size = Vector3(9, 1, 38)
 material = ExtResource("1_gwpns")
 
-[node name="Checkpoint4" type="Area3D" parent="." unique_id=570434397]
+[node name="Checkpoint4" type="Area3D" parent="." unique_id=184781748]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -102)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("4_o2477")
 
-[node name="Shape" type="CollisionShape3D" parent="Checkpoint4" unique_id=1836173996]
+[node name="Shape" type="CollisionShape3D" parent="Checkpoint4" unique_id=1941368902]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 shape = SubResource("BoxShape3D_tr70a")
 
-[node name="SchildKampf" type="Label3D" parent="." unique_id=1754165394]
+[node name="SchildKampf" type="Label3D" parent="." unique_id=1669603851]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -110)
 visibility_range_begin = 9.0
 visibility_range_end = 45.0
@@ -149,19 +149,19 @@ collision_layer = 4
 collision_mask = 7
 script = ExtResource("6_g7seo")
 
-[node name="Puppe2" type="CharacterBody3D" parent="." unique_id=415748145 groups=["lock_on"] instance=ExtResource("5_a0itf")]
+[node name="Puppe2" type="CharacterBody3D" parent="." unique_id=495089850 groups=["lock_on"] instance=ExtResource("5_a0itf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0, -122)
 collision_layer = 4
 collision_mask = 7
 script = ExtResource("6_g7seo")
 
-[node name="Puppe3" type="CharacterBody3D" parent="." unique_id=1690107467 groups=["lock_on"] instance=ExtResource("5_a0itf")]
+[node name="Puppe3" type="CharacterBody3D" parent="." unique_id=359649732 groups=["lock_on"] instance=ExtResource("5_a0itf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, -122)
 collision_layer = 4
 collision_mask = 7
 script = ExtResource("6_g7seo")
 
-[node name="SchildFall" type="Label3D" parent="." unique_id=1172860790]
+[node name="SchildFall" type="Label3D" parent="." unique_id=1011192127]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -137)
 visibility_range_begin = 9.0
 visibility_range_end = 45.0
@@ -170,32 +170,39 @@ text = "Fallen lassen"
 font_size = 160
 outline_size = 40
 
-[node name="SchachtWandHinten" type="CSGBox3D" parent="." unique_id=1677770141]
+[node name="WandDash" type="CSGBox3D" parent="." unique_id=1154277494]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 2, -92)
+use_collision = true
+collision_mask = 0
+size = Vector3(1, 8, 14)
+material = ExtResource("3_641mv")
+
+[node name="SchachtWandHinten" type="CSGBox3D" parent="." unique_id=1404715344]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -9, -159.5)
 use_collision = true
 collision_mask = 0
 size = Vector3(20, 34, 1)
 material = ExtResource("2_7crtk")
 
-[node name="SchachtWandLinks" type="CSGBox3D" parent="." unique_id=635889542]
+[node name="SchachtWandLinks" type="CSGBox3D" parent="." unique_id=157471982]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, -9, -148)
 use_collision = true
 collision_mask = 0
 size = Vector3(1, 34, 22)
 material = ExtResource("2_7crtk")
 
-[node name="SchachtWandRechts" type="CSGBox3D" parent="." unique_id=1263187701]
+[node name="SchachtWandRechts" type="CSGBox3D" parent="." unique_id=1086544278]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, -9, -148)
 use_collision = true
 collision_mask = 0
 size = Vector3(1, 34, 22)
 material = ExtResource("2_7crtk")
 
-[node name="Ebenenwechsel" type="Area3D" parent="." unique_id=890882735]
+[node name="Ebenenwechsel" type="Area3D" parent="." unique_id=143312704]
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("7_xwtcn")
 
-[node name="Shape" type="CollisionShape3D" parent="Ebenenwechsel" unique_id=806091399]
+[node name="Shape" type="CollisionShape3D" parent="Ebenenwechsel" unique_id=733361903]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, -148)
 shape = SubResource("BoxShape3D_dffuq")

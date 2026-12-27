@@ -20,8 +20,15 @@ func exit() -> void:
 func tick(delta: float) -> void:
 	player.apply_gravity(delta * (1.0 if player.is_on_floor() else AIR_GRAVITY_SCALE))
 	var attack: AttackData = player.combo[step]
-	var target := player.facing_direction() * attack.advance_speed
-	player.set_horizontal_velocity(player.horizontal_velocity().move_toward(target, BRAKE * delta))
+	var advance := attack.advance_speed
+	if not player.is_on_floor():
+		advance = minf(advance, player.horizontal_speed())
+	var target := player.facing_direction() * advance
+	var next := player.horizontal_velocity().move_toward(target, BRAKE * delta)
+	# Schläge tragen nie über eine Kante. Sprung und Dash bleiben möglich.
+	if player.is_on_floor() and not player.has_ground_ahead(next * delta):
+		next = Vector3.ZERO
+	player.set_horizontal_velocity(next)
 
 	if player.try_dash() or player.try_jump():
 		return

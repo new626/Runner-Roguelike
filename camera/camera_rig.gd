@@ -17,6 +17,9 @@ extends Node3D
 ## Zusätzliches Sichtfeld im Dash, für mehr Tempogefühl.
 @export var dash_fov_boost := 10.0
 
+## Neigung beim Wallrun. Aus, wenn der harte Schnitt gewählt ist (Übelkeit).
+@export var wall_tilt_degrees := 5.0
+
 var target: Player
 var yaw := 0.0
 ## 0 bis PI während der Drehung. Daran hängt auch das Tempo der Figur.
@@ -41,6 +44,8 @@ func _physics_process(delta: float) -> void:
 	global_position.z = lerpf(global_position.z, goal.z, weight)
 	global_position.y = lerpf(global_position.y, goal.y, 1.0 - exp(-fall_follow_rate * delta))
 	_pivot.rotation.y = yaw
+	var tilt := 0.0 if GameSettings.hard_camera_cut else -target.wall_side * deg_to_rad(wall_tilt_degrees)
+	_pivot.rotation.z = lerpf(_pivot.rotation.z, tilt, 1.0 - exp(-8.0 * delta))
 	_place_camera(1.0 - exp(-recover_rate * delta))
 
 

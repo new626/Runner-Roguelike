@@ -27,6 +27,8 @@ func _run() -> void:
 	await _test_fall_respawns()
 	await _test_combo()
 	await _test_attack_cancel()
+	await _test_attack_stops_at_edge()
+	await _test_wall_run()
 	await _test_whole_course()
 	main.queue_free()
 	await process_frame
@@ -177,6 +179,52 @@ func _test_attack_cancel() -> void:
 				attacking and player.state.name != &"Attack" and not player.hitbox.active)
 
 
+func _test_attack_stops_at_edge() -> void:
+	# Mitten im Lauf auf die Kante zu, "vorwärts" bleibt gedrückt.
+	await _place(Vector3(0, 0, -30))
+	Input.action_press("move_forward")
+	while player.global_position.z > -33.0:
+		await physics_frame
+	for i in 60:
+		if i % 6 == 0:
+			Input.action_press("attack")
+		elif i % 6 == 3:
+			Input.action_release("attack")
+		if player.state.name == &"Ground" and i > 6:
+			break
+		await physics_frame
+	_check("Schläge stoppen an der Kante", player.is_on_floor() and player.global_position.z > -34.4)
+	_release_all()
+
+
+func _test_wall_run() -> void:
+	# Wand1 rechts in Ebene 3 (Ursprung 0, -52, -52), Wand2 links.
+	for case: Array in [[3.3, -36.0, 1], [-2.8, -72.0, -1]]:
+		var side: String = "rechts" if case[2] == 1 else "links"
+		main.start_at(3)
+		await _ticks(2)
+		await _place(Vector3(case[0], -52, case[1] - 52.0 + 4.0))
+		Input.action_press("move_forward")
+		await _ticks(18)
+		Input.action_press("jump")
+		for i in 40:
+			await physics_frame
+			if player.state.name == &"WallRun":
+				break
+		_check("Wallrun %s startet" % side, player.state.name == &"WallRun" and player.wall_side == case[2])
+		var start := player.global_position
+		Input.action_release("jump")
+		await _ticks(30)
+		_check("Wallrun %s hält Höhe und Tempo" % side, player.state.name == &"WallRun"
+				and player.global_position.y > start.y - 0.5 and start.z - player.global_position.z > 5.0)
+		await _tap("jump")
+		_check("Absprung %s stößt von der Wand ab" % side,
+				player.velocity.y > 5.0 and player.velocity.x * case[2] < -4.0)
+		await _ticks(20)
+		_check("Dieselbe Wand %s zählt nicht doppelt" % side, player.state.name == &"Air")
+		_release_all()
+
+
 ## Ein Bot läuft die ganze Strecke. Beweist, dass jede Lücke schaffbar ist.
 func _test_whole_course() -> void:
 	main.restart()
@@ -186,15 +234,24 @@ func _test_whole_course() -> void:
 	var reached := [false]
 	goal.reached.connect(func() -> void: reached[0] = true)
 	var second_jump := false
+	var wall_ticks := 0
 	for i in 60 * 60:
 		await physics_frame
 		if reached[0]:
 			break
 		_steer_bot()
+		if player.state.name != &"WallRun":
+			wall_ticks = 0
 		var ahead := _ground_ahead(0.6)
 		if player.state.name == &"Ground" and (not ahead or player.is_on_wall()) and not _over_shaft():
 			second_jump = true
 			await _tap("jump", 12)
+		elif player.state.name == &"WallRun":
+			wall_ticks += 1
+			if wall_ticks == 45:
+				second_jump = true
+				await _tap("jump", 12)
+			continue
 		elif player.state.name == &"Air" and second_jump and player.velocity.y < 1.0 and not _ground_ahead(0.0):
 			second_jump = false
 			await _tap("jump", 12)
@@ -213,6 +270,11 @@ func _steer_bot() -> void:
 		if player.global_position.y < -20.0 and player.global_position.y > -40.0 and ahead > -2.0 and ahead < 9.0:
 			goal_x = node.global_position.x
 			break
+	for wall: String in ["Wand1", "Wand2", "Wand3"]:
+		var node: CSGBox3D = main.get_node("Ebene3/" + wall)
+		var from_start := node.global_position.z + node.size.z * 0.5 - player.global_position.z
+		if player.global_position.y < -48.0 and from_start > -9.0 and from_start < node.size.z - 5.0:
+			goal_x = node.global_position.x - signf(node.global_position.x) * 0.9
 	var offset := goal_x - player.global_position.x
 	var right := Vector3.RIGHT.rotated(Vector3.UP, rig.yaw).x
 	Input.action_release("move_left")
