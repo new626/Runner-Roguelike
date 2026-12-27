@@ -72,7 +72,7 @@ def mask_surface(center, rx, ry, height, relief):
     """u in Grad (0 = vorn), v von 0 (Kinn) bis 1 (Stirn)."""
     def fn(u, v):
         t = math.radians(u)
-        taper = 0.52 + 0.48 * min(1, (v / 0.55)) ** 0.7  # schmales Kinn
+        taper = 0.52 + 0.48 * min(1, max(v, 0) / 0.55) ** 0.7  # schmales Kinn
         d = relief(u, v)
         x = math.sin(t) * rx * taper
         y = math.cos(t) * ry * (0.86 + 0.14 * math.sin(min(v * 1.6, 1) * math.pi / 2)) + d

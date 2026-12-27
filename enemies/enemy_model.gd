@@ -7,10 +7,15 @@ const TOON := preload("res://shaders/toon.gdshader")
 const OUTLINE := preload("res://shaders/outline.gdshader")
 const SHADOW_TINT := Color(0.42, 0.30, 0.62)
 ## Steifheit, Dämpfung, Schwere je Knochenkette.
-const SPRINGS := {"Sash": [0.35, 0.45, 1.6], "Coat": [0.9, 0.5, 2.6], "Mane": [2.6, 0.5, 1.2]}
+const SPRINGS := {"Sash": [0.35, 0.45, 1.6], "Coat": [0.9, 0.5, 2.6], "Cape": [0.7, 0.45, 2.4], "Mane": [2.6, 0.5, 1.2]}
 
 @export var rim_color := Color(1.0, 0.35, 0.65)
 @export var glow := 2.6
+@export var rim := 0.5
+## Pinselstruktur auf Metall und Stoff, 0 = glatt.
+@export var brush := 0.0
+## Wie stark die Runenenergie atmet, 0 = gleichmäßig.
+@export var pulse := 0.0
 ## Größe der Figur gegenüber dem Helden, für Linienstärke und Stoffphysik.
 @export var bulk := 1.0
 ## Klingenlänge ab dem Knoten `blade`, die Klinge zeigt dort nach +Y.
@@ -23,6 +28,9 @@ const SPRINGS := {"Sash": [0.35, 0.45, 1.6], "Coat": [0.9, 0.5, 2.6], "Mane": [2
 ## Sitzt am Klingenansatz, für Leuchtspur und Trefferzone.
 var blade := BoneAttachment3D.new()
 var _spin := 0.0
+var _time := 0.0
+var _glowing: Array[ShaderMaterial] = []
+var _shards: Array[int] = []
 
 
 func _ready() -> void:
@@ -34,6 +42,9 @@ func _ready() -> void:
 			mesh.set_surface_override_material(i, _toon(mesh.mesh.surface_get_material(i), outline))
 	skeleton.add_child(blade)
 	blade.bone_name = "Blade_1"
+	for bone in skeleton.get_bone_count():
+		if skeleton.get_bone_name(bone).begins_with("Shard"):
+			_shards.append(bone)
 	_add_springs()
 
 
@@ -48,6 +59,15 @@ func restart(animation: StringName, blend := 0.12, speed := 1.0) -> void:
 
 
 func _process(delta: float) -> void:
+	_time += delta
+	if pulse > 0.0:
+		for mat in _glowing:
+			mat.set_shader_parameter("glow", glow * (1.0 + pulse * sin(_time * 3.1) * sin(_time * 1.3)))
+	for i in _shards.size(): # Splitter schweben
+		var home := skeleton.get_bone_rest(_shards[i])
+		var drift := Vector3(sin(_time * 1.3 + i * 2.0), sin(_time * 1.7 + i), cos(_time * 1.1 + i * 3.0)) * 0.018 * bulk
+		skeleton.set_bone_pose_position(_shards[i], home.origin + drift)
+		skeleton.set_bone_pose_rotation(_shards[i], home.basis.get_rotation_quaternion() * Quaternion(Vector3.UP, sin(_time * 0.8 + i) * 0.5))
 	if _halo < 0:
 		return
 	_spin = fmod(_spin + delta * 0.5, TAU)
@@ -61,27 +81,40 @@ func _toon(source: BaseMaterial3D, outline: ShaderMaterial) -> ShaderMaterial:
 	mat.shader = TOON
 	mat.set_shader_parameter("shade", SHADOW_TINT.lightened(0.15))
 	mat.set_shader_parameter("rim_color", rim_color)
+	mat.set_shader_parameter("rim", rim)
 	# UV.y läuft im Teil von hell (oben) nach dunkel (unten)
-	mat.set_shader_parameter("albedo_tex", _ramp(color, color * SHADOW_TINT))
+	var glowing := source.resource_name in ["glow", "ember"]
+	mat.set_shader_parameter("albedo_tex", _ramp(color, color * SHADOW_TINT, 0.0 if glowing else brush))
 	if source.resource_name == "mask": # Helm und Kapuze sollen das Gesicht nicht verdunkeln
 		mat.set_shader_parameter("cast_shadow", 0.0)
 		mat.set_shader_parameter("threshold", 0.42)
-	if source.resource_name == "glow":
+	if glowing:
 		mat.set_shader_parameter("glow_tex", _ramp(color, color))
-		mat.set_shader_parameter("glow", glow)
+		mat.set_shader_parameter("glow", glow * (0.35 if source.resource_name == "ember" else 1.0))
+		if source.resource_name == "glow":
+			_glowing.append(mat)
 	else:
 		mat.next_pass = outline
 	return mat
 
 
-func _ramp(top: Color, bottom: Color) -> GradientTexture2D:
-	var ramp := GradientTexture2D.new()
-	ramp.gradient = Gradient.new()
-	ramp.gradient.colors = [Color(top, 1.0), Color(bottom, 1.0)]
-	ramp.width = 4
-	ramp.height = 64
-	ramp.fill_to = Vector2(0, 1)
-	return ramp
+## Farbverlauf von oben nach unten, mit brush > 0 dazu harte, schräge Pinselstriche.
+func _ramp(top: Color, bottom: Color, strokes := 0.0) -> Texture2D:
+	var noise := FastNoiseLite.new()
+	noise.frequency = 0.05
+	var size := Vector2i(128, 128) if strokes > 0.0 else Vector2i(4, 64)
+	var image := Image.create(size.x, size.y, false, Image.FORMAT_RGB8)
+	for y in size.y:
+		for x in size.x:
+			var color := top.lerp(bottom, float(y) / size.y)
+			if strokes > 0.0:
+				# Auf dem Kreis abgetastet, damit die Struktur waagerecht nahtlos ist
+				var angle := TAU * (x + y * 0.4) / size.x
+				var value := noise.get_noise_3d(cos(angle) * 42.0, sin(angle) * 42.0, y * 1.1)
+				color = color.lightened(strokes) if value > 0.26 else color.darkened(strokes * 1.6) if value < -0.26 else color
+			image.set_pixel(x, y, color)
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
 
 
 func _add_springs() -> void:

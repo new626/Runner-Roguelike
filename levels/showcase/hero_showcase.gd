@@ -30,7 +30,9 @@ const STEPS := [
 	[16.55, "pose", 0.0, 0.0, "idle", 0.45, 1.0, 0.0],
 ]
 const LENGTH := 20.5
-const WALL_X := 2.55
+## Abstand der Figur zur Wand: so berühren die Füße sie gerade.
+const WALL_X := 2.2
+const WALL_FACE := 3.05
 ## Zeitpunkte, zu denen die Kombo trifft, und welche Drohne es erwischt.
 const HITS := [[14.16, 0], [14.54, 1], [15.21, 2]]
 
@@ -108,7 +110,7 @@ func _move(delta: float) -> void:
 	var side := WALL_X if state in ["leap", "wall"] else 0.0
 	hero.x = lerpf(hero.x, side, 1.0 - exp(-(9.0 if side > 0.0 else 4.5) * delta))
 	_hero.position = hero
-	var roll := 0.42 if state == "wall" else 0.0
+	var roll := 0.12 if state == "wall" else 0.0
 	_hero.rotation.z = lerpf(_hero.rotation.z, roll, 1.0 - exp(-10.0 * delta))
 
 
@@ -200,24 +202,25 @@ func _view() -> Array:
 		return ["totale", Vector3(-2.1 + 0.5 * k, 0.45, -3.4), Vector3(0, 0.98, 0), 42.0, 0.0]
 	if t < 5.35:
 		var k := smoothstep(2.75, 4.6, t)
-		return ["verfolger", Vector3(0.9 * (1.0 - k), 1.75, 3.6 + 0.5 * k), Vector3(0, 1.15, -2.5), 66.0, 12.0]
+		return ["verfolger", Vector3(1.0 - 0.7 * k, 1.35 + 0.2 * k, 2.5 + 0.7 * k), Vector3(0, 1.05, -2.0), 58.0, 14.0]
 	if t < 7.35:
-		return ["sprung", Vector3(-5.2, 1.0, -1.6), Vector3(0, 1.2, -0.4), 50.0, 0.0]
+		return ["sprung", Vector3(-3.9, 0.7, -2.2), Vector3(0, 1.25, -0.2), 52.0, 0.0]
 	if t < 10.75:
-		return ["wand", Vector3(-1.5, 1.55, 4.0), Vector3(0.35, 1.1, -2.5), 66.0, 9.0]
+		return ["wand", Vector3(-2.1, 1.3, 1.9), Vector3(0.75, 1.0, -0.9), 58.0, 11.0]
 	if t < 11.75:
-		return ["landung", Vector3(1.8, 0.7, -4.6), Vector3(0, 1.0, 0), 50.0, 0.0]
+		return ["landung", Vector3(1.5, 0.6, -3.9), Vector3(0, 1.05, 0), 48.0, 0.0]
 	if t < 13.3:
-		return ["slide", Vector3(-3.4, 0.65, -1.6), Vector3(0, 0.65, 0), 52.0, 0.0]
+		return ["slide", Vector3(-2.7, 0.55, -1.5), Vector3(0, 0.6, 0.1), 50.0, 0.0]
 	if t < 13.92:
-		return ["dash", Vector3(0.6, 1.7, 4.0), Vector3(0, 1.0, -3.0), 72.0, 11.0]
+		return ["dash", Vector3(0.7, 1.45, 3.1), Vector3(0, 1.0, -3.0), 70.0, 11.0]
 	if t < 16.4:
 		var k := smoothstep(13.92, 16.4, t)
-		return ["kampf", Vector3(-3.6 + 0.9 * k, 1.05, -1.9 - 0.9 * k), Vector3(0.0, 0.95, -0.75 + 0.6 * k), 50.0, 5.0]
-	var angle := lerpf(2.7, 0.35, smoothstep(16.4, 19.9, t))
-	var distance := lerpf(3.9, 1.75, smoothstep(16.8, 19.9, t))
-	var height := lerpf(1.0, 1.42, smoothstep(17.0, 19.9, t))
-	return ["ende", Vector3(-sin(angle) * distance, height, -cos(angle) * distance), Vector3(0, lerpf(1.05, 1.36, smoothstep(17.0, 19.9, t)), 0), 40.0, 0.0]
+		return ["kampf", Vector3(-3.0 + 0.5 * k, 0.95, -1.8 - 0.9 * k), Vector3(0.0, 0.95, -0.7 + 0.55 * k), 50.0, 5.0]
+	var k := smoothstep(16.4, 19.7, t)
+	var angle := lerpf(0.75, -0.50, k)
+	var distance := lerpf(3.7, 1.45, k)
+	return ["ende", Vector3(-sin(angle) * distance, lerpf(0.95, 1.46, k), -cos(angle) * distance),
+			Vector3(0, lerpf(0.95, 1.42, k), 0), lerpf(50.0, 36.0, k), 9.0 if t < 16.9 else 0.0]
 
 
 func _place_camera(delta: float) -> void:
@@ -227,7 +230,7 @@ func _place_camera(delta: float) -> void:
 	var position_goal: Vector3 = anchor + view[1]
 	var target_goal: Vector3 = anchor + view[2]
 	var rate: float = view[4]
-	if view[0] != _shot or rate == 0.0:
+	if rate == 0.0 or (view[0] != _shot and view[0] != "ende"):
 		_camera_position = position_goal
 		_camera_target = target_goal
 	else:
@@ -285,11 +288,14 @@ func _build_city() -> void:
 	_roof(-86.0, -150.0, CYAN)
 	var building := ShaderMaterial.new()
 	building.shader = preload("res://shaders/neon_building.gdshader")
-	_box(Vector3(6, 44, 21), Vector3(WALL_X + 0.52 + 3.0, -8, -76.5), _flat(Color(0.10, 0.09, 0.20)))
+	var wall := _flat(Color(0.20, 0.18, 0.36))
+	wall.emission_enabled = true  # sonst verschwindet die dunkle Hose vor der Schattenseite
+	wall.emission = Color(0.17, 0.10, 0.33)
+	_box(Vector3(6, 44, 21), Vector3(WALL_FACE + 3.02, -8, -76.5), wall)
 	for k in 3:
-		_box(Vector3(0.05, 0.10, 20.6), Vector3(WALL_X + 0.50, 0.35 + k * 2.1, -76.5), _glow([CYAN, PINK, CYAN][k], 1.8))
+		_box(Vector3(0.05, 0.10, 20.6), Vector3(WALL_FACE, 0.35 + k * 2.1, -76.5), _glow([CYAN, PINK, CYAN][k], 1.8))
 	for k in 6:
-		_box(Vector3(0.04, 1.5, 0.9), Vector3(WALL_X + 0.50, 3.6, -68.5 - k * 3.2), _glow(PINK if k % 2 else CYAN, 0.8))
+		_box(Vector3(0.04, 1.5, 0.9), Vector3(WALL_FACE, 3.6, -68.5 - k * 3.2), _glow(PINK if k % 2 else CYAN, 0.8))
 	for i in 150:
 		var side := -1.0 if i % 2 else 1.0
 		var row := randi_range(0, 3)
@@ -303,7 +309,7 @@ func _build_city() -> void:
 	for x: float in [-28, -10, 9, 26]:  # Abschluss am Horizont
 		_box(Vector3(15, 80, 10), Vector3(x, -14 + absf(x) * 0.3, -190), building)
 	# Dachaufbauten
-	for z: float in [-6, -20, -48, -60, -112, -139]:
+	for z: float in [-9, -20, -61, -112, -139]:
 		_box(Vector3(1.3, 1.1, 1.8), Vector3(3.0 * (1 if int(z) % 4 else -1), 0.55, z), _flat(Color(0.13, 0.12, 0.24)))
 	# Rohr, unter dem die Figur durchrutscht
 	_box(Vector3(8, 0.5, 0.5), Vector3(0, 1.32, -106.6), _flat(Color(0.16, 0.13, 0.28)))

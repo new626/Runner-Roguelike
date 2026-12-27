@@ -1,6 +1,7 @@
 # Kampf
 
 - Fokus Nahkampf. Kombos haben drei bis vier Angriffe und sind durch Ausweichen oder Sprung abbrechbar.
+- Schläge am Boden tragen die Figur nie über eine Kante (`attack_state.gd`).
 - Hitbox: Kegel in Laufrichtung (`Area3D`), aktiviert über Animation-Keyframes.
 - Parry mit Konter.
 - Weicher Lock-on richtet die Figur bei Gegnern nur leicht aus.

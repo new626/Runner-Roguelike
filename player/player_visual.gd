@@ -17,6 +17,10 @@ const SPRINT_SPEED := 8.5
 const JOG_SPEED := 4.0
 
 @export var lean_side_degrees := 9.0
+## Neigung weg von der Wand beim Wallrun.
+@export var wall_lean_degrees := 7.0
+## Der Clip streckt die Beine zur Wand und braucht mehr Abstand als die Kapsel.
+@export var wall_offset := 0.45
 @export var ghost_material: ShaderMaterial
 
 var _player: Player
@@ -73,6 +77,8 @@ func _update_animation() -> void:
 				_hero.play(&"fall" if _player.velocity.y < -9.0 else &"air", 0.2)
 		&"Dash":
 			_hero.play(&"dash", 0.05, 1.4)
+		&"WallRun":
+			_hero.play(&"wall_run" if _player.wall_side > 0 else &"wall_run_left", 0.12, 1.05)
 		&"LevelTurn":
 			_hero.play(&"fall", 0.2)
 
@@ -83,8 +89,12 @@ func _update_lean(delta: float) -> void:
 	var acceleration := to_local * (velocity - _last_velocity) / delta
 	_last_velocity = velocity
 	var goal := clampf(-acceleration.x / 60.0, -1.0, 1.0) * deg_to_rad(lean_side_degrees)
+	if _player.wall_side != 0:
+		goal = _player.wall_side * deg_to_rad(wall_lean_degrees)
 	_lean = lerpf(_lean, goal, 1.0 - exp(-10.0 * delta))
 	_model.rotation.z = _lean
+	_model.position.x = lerpf(
+			_model.position.x, -_player.wall_side * wall_offset, 1.0 - exp(-14.0 * delta))
 
 
 func _one_shot(animation: StringName, time: float, blend: float, speed: float) -> void:

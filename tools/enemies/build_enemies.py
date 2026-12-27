@@ -1,6 +1,6 @@
 """Baut Gegner und Boss als .glb (Blender als Python-Modul oder blender -b --python).
 
-python build_enemies.py <AnimationLibrary_Godot_Standard.gltf> <mesh2motion-app> <Zielordner> [ronin|shogun ...]
+python build_enemies.py <AnimationLibrary_Godot_Standard.gltf> <mesh2motion-app> <Zielordner> [knight|ronin|shogun ...]
 """
 import sys
 from pathlib import Path
@@ -11,6 +11,7 @@ from mathutils import Matrix
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import rig as rigs  # noqa: E402
 from common import B, CHEST, HEAD  # noqa: E402
+from knight import KNIGHT, KNIGHT_CLIPS, knight  # noqa: E402
 from parts import Kit  # noqa: E402
 from ronin import RONIN, RONIN_CLIPS, ronin  # noqa: E402
 from shogun import SHOGUN, SHOGUN_CLIPS, shogun  # noqa: E402
@@ -20,6 +21,8 @@ FIGURES = {
               {HEAD: ((1, 0, 0), -4)}, "R"),
     "shogun": (shogun, SHOGUN, SHOGUN_CLIPS, {"legs": 1.02, "arms": 1.12, "shoulders": 1.45, "torso": 1.12, "limb": 1.45, "trunk": 1.35, "hands": 1.35}, 1.6,
                {B("L", "UpperArm"): ((0, 0, 1), -14), B("R", "UpperArm"): ((0, 0, 1), 14), CHEST: ((1, 0, 0), -6)}, "R"),
+    "knight": (knight, KNIGHT, KNIGHT_CLIPS, {"legs": 1.10, "arms": 1.06, "shoulders": 1.18, "hands": 1.12}, 1.08,
+               {B("L", "UpperArm"): ((0, 0, 1), -8), B("R", "UpperArm"): ((0, 0, 1), 6), CHEST: ((1, 0, 0), -4)}, "R"),
 }
 
 
@@ -29,10 +32,12 @@ def build(name, library, clips, out):
     joints = rigs.reshape(rig, body, **shape)
     kit = Kit(palette)
     gone = [B("C", b) for b in ("Head", "Spine", "Chest", "Hips")] + [B(s, b) for s in "LR" for b in ("Foot", "ToeBase")]
-    rigs.drop_body(body, gone)
     body.data.materials[0], body.data.materials[1] = kit.mats["suit"], kit.mats["joint"]
     while body.data.uv_layers:
         body.data.uv_layers.remove(body.data.uv_layers[0])
+    if name == "knight":  # unter der Rüstung steckt kein Körper, nur die Panzerhandschuhe bleiben
+        gone += [b.name for b in rig.data.bones if not any(f in b.name for f in ("Hand", *rigs.FINGER))]
+    rigs.drop_body(body, gone)
     make(kit, rig, body, joints)
     kit._shade(body, (0.7, 1.0))
     kit.objects.insert(0, body)

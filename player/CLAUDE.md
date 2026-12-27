@@ -5,5 +5,6 @@
 - Eingaben sind kamerarelativ (`camera/`).
 - Sprünge haben Coyote-Time und Jump-Buffer.
 - Der Dash macht kurz unverwundbar.
-- Figur austauschen: Inhalt von `Visual/Model` in `player.tscn` ersetzen, Füße auf y = 0, Blick nach -Z. Animationen hängen an `player.state.name`, `velocity` und den Signalen `jumped`, `landed`; danach `motion_strength` in `Visual` senken.
+- Aussehen und Bewegungen: `player_visual.gd` wählt je Zustand einen Clip der Heldenfigur (`assets/models/hero/`). Neuer Schlag heißt neuer Eintrag in `ATTACKS`, abgestimmt auf das Trefferfenster.
 - Bewegungswerte stehen in `movement_stats.tres`.
+- Wallrun: dieselbe Wand zählt erst nach einer Landung oder einer anderen Wand wieder (`wall_normal`).

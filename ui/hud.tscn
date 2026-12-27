@@ -56,8 +56,8 @@ theme_override_font_sizes/font_size = 20
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
 theme_override_constants/outline_size = 8
 text = "WASD  Laufen
-Leertaste  Sprung, Doppelsprung
+Leertaste  Sprung, Doppelsprung, Absprung von der Wand
 Shift / rechte Maustaste  Dash
 Linke Maustaste / J  Angriff
-R  Neustart
+1 2 3  Ebene wählen   R  Neustart
 F1  Hilfe   F2  Hitbox   F3  Kameraschnitt"

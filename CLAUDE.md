@@ -18,16 +18,5 @@ Lies nur den Ordner zu deinem Thema. Seine `CLAUDE.md` lädt von selbst, sobald 
 | Toon, Outline, Weltbiegung | `shaders/` |
 | Modelle, Animationen, Texturen, Audio | `assets/` |
 | Blender-Skripte | `tools/blender/` |
+| Heldenfigur bauen (Outfit, Bewegungen) | `tools/hero/` |
 | Bau-Skript für Gegner und Bosse | `tools/enemies/` |
-| Automatische Tests | `tests/` |
-| Offene Entscheidungen | `docs/offen.md` |
-
-## Regeln
-
-- Skript, Szene und Resource eines Themas liegen zusammen in seinem Ordner. Neuer Ordner heißt neue Zeile in der Map.
-- Erst mit Grep suchen, dann nur die passende Stelle lesen. Ein Skript hat eine Aufgabe und bleibt unter etwa 300 Zeilen.
-- Nicht lesen: `.godot/`, `*.import`, `*.uid`, `*.glb` und große `.tscn` am Stück.
-- Tests: `godot --headless --fixed-fps 60 --path . --script tests/run_tests.gd 2>&1 | tail -n 40`. Auch Ausgaben von Blender und Exporten so kürzen.
-- `*.import` und `*.uid` werden committet, `.godot/` und `build/` nicht.
-- Regeln zu einem Thema gehören in die `CLAUDE.md` seines Ordners, höchstens 30 Zeilen. Kein Verlauf, keine Aufgabenlisten, nichts, was der Code schon zeigt.
-- Diese Datei bleibt unter 60 Zeilen und bindet nichts mit `@` ein, weil sie in jeder Sitzung geladen wird.

@@ -23,6 +23,16 @@ extends Resource
 @export var coyote_time := 0.1
 @export var jump_buffer := 0.12
 
+@export_group("Wallrun")
+@export var wall_run_duration := 0.95
+## Unter diesem Tempo bleibt die Figur nicht an der Wand.
+@export var wall_run_min_speed := 6.0
+@export var wall_run_lift := 3.5
+@export var wall_run_gravity := 7.0
+@export var wall_jump_push := 8.0
+## So lange nach dem Abstoßen lenkt die Eingabe nur schwach.
+@export var wall_jump_lock := 0.22
+
 @export_group("Dash")
 @export var dash_speed := 26.0
 @export var dash_duration := 0.18

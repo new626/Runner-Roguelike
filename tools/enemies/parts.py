@@ -74,8 +74,9 @@ class Kit:
         lo, span = min(zs), max(max(zs) - min(zs), 1e-4)
         uv = (mesh.uv_layers.active or mesh.uv_layers.new(name="UV")).data
         for loop in mesh.loops:
-            z = (mesh.vertices[loop.vertex_index].co.z - lo) / span
-            uv[loop.index].uv = (0.5, shade[0] + (shade[1] - shade[0]) * z)
+            co = mesh.vertices[loop.vertex_index].co
+            z = (co.z - lo) / span
+            uv[loop.index].uv = ((co.x + co.y) * 2.0, shade[0] + (shade[1] - shade[0]) * z)  # x nur für Pinselstruktur
 
     # --- Formen ---------------------------------------------------------
 
@@ -177,8 +178,9 @@ class Kit:
         self.add(verts, faces, mat, bone, 0, bevel, shade=shade)
 
     def cloth(self, pts, widths, side, mat, bones, trim=None, solid=0.006, bend=0.0, cols=10, sub=4, root=None,
-              shade=(0.55, 1.0), notch=0.0):
-        """Stoffbahn entlang der Kette pts; jedes Kettenglied hat einen Knochen. trim färbt den Rand."""
+              shade=(0.55, 1.0), notch=0.0, rag=0.0):
+        """Stoffbahn entlang der Kette pts; jedes Kettenglied hat einen Knochen. trim färbt den Rand, rag zerfetzt
+        den Saum um bis zu diese Länge."""
         pts = [V(p) for p in pts]
         side = V(side).normalized()
         rows = (len(pts) - 1) * sub
@@ -193,7 +195,8 @@ class Kit:
             for c in range(cols + 1):
                 x = c / cols * 2 - 1
                 fold = math.sin(x * math.pi * 2.0) * 0.008 * r / rows
-                drop = d * notch * abs(x) * (r / rows) ** 3
+                tear = (0.55 + 0.45 * math.sin(c * 12.9)) if c % 2 else 0.12 * math.sin(c * 7.3)
+                drop = d * (notch * abs(x) - rag * tear) * (r / rows) ** 3
                 verts.append(p + side * x * width / 2 + normal * (bend * x * x + fold) + drop)
                 params.append(s)
         w = cols + 1
@@ -220,6 +223,34 @@ class Kit:
         faces = [(j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i)
                  for j in range(len(vs) - 1) for i in range(w - 1)]
         self.add(verts, faces, mat, bone, solid, shade=shade)
+
+    def broken(self, fn, lo, hi, mat, bone, solid=0.012, trim=None, trim_r=0.005, nu=40, nv=6, closed=False,
+               shade=(0.6, 1.0), inner=None):
+        """Platte mit Bruchkanten: fn(u, v) -> Punkt, u von -1 bis 1. lo und hi sind Kanten als [(u, v), ...];
+        ihre Ecken bleiben scharf. inner: Material einer zweiten Schale, die von innen leuchtet."""
+        us = sorted({round(-1 + 2 * i / nu, 5) for i in range(nu + 1)} | {round(u, 5) for u, _ in lo + hi})
+        verts = [fn(u, _lerp(lo, u) + (_lerp(hi, u) - _lerp(lo, u)) * j / nv) for j in range(nv + 1) for u in us]
+        w = len(us)
+        faces = [(j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i) for j in range(nv) for i in range(w - 1)]
+        self.add(verts, faces, mat, bone, solid, 0.002, shade=shade)
+        if inner:
+            axis = sum(verts, V()) / len(verts)
+            self.add([p + (V((axis.x, axis.y, p.z)) - p) * 0.09 for p in verts], faces, inner, bone, 0.002)
+        if trim:
+            for j in (0, nv):
+                self.tube(verts[j * w:(j + 1) * w - closed], trim_r, trim, bone, closed=closed, n=6)
+            if not closed:
+                for i in (0, w - 1):
+                    self.tube([verts[j * w + i] for j in range(nv + 1)], trim_r, trim, bone, n=6)
+
+    def crack(self, fn, path, mat, bone, r=0.006):
+        """Leuchtender Riss auf der Fläche fn, läuft an beiden Enden spitz aus."""
+        pts = []
+        for (u0, v0), (u1, v1) in zip(path, path[1:]):
+            pts += [fn(u0 + (u1 - u0) * k / 3, v0 + (v1 - v0) * k / 3, 0.007) for k in range(3)]
+        pts.append(fn(*path[-1], 0.007))
+        n = len(pts) - 1
+        self.tube(pts, [r * (0.15 + 0.85 * math.sin(math.pi * min(max(i / n, 0.03), 0.97))) for i in range(n + 1)], mat, bone, n=6)
 
     def patch(self, fn, outline, mat, bone, rise=0.004, solid=0.005):
         """Umriss in (u, v) auf der Fläche fn auflegen (Augen, Zeichen)."""
@@ -261,6 +292,20 @@ def _smooth(rows, sub):
                                     + (3 * b - a - 3 * c + d) * t ** 3) for a, b, c, d in zip(p0, p1, p2, p3)))
     out.append(tuple(rows[-1]))
     return out
+
+
+def around(a, b, up, rn, rs, ang, center=0.0, flare=((0, 1), (1, 1)), ridge=0.0):
+    """Wie Kit.shell, aber als Funktion (u, v, Abstand) -> Punkt für broken und crack."""
+    a, b, up = V(a), V(b), V(up)
+    d = b - a
+    n = (up - d * up.dot(d) / d.length_squared).normalized()
+    s = d.normalized().cross(n)
+
+    def fn(u, v, out=0.0):
+        t = math.radians(center + ang * u)
+        f = _lerp(flare, v) * (1 + ridge * max(0, 1 - abs(u) * 2.5))
+        return a + d * v + (n * math.cos(t) * rn + s * math.sin(t) * rs) * f + (n * math.cos(t) + s * math.sin(t)) * out
+    return fn
 
 
 def curve(points, count=16):
