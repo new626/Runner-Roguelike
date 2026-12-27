@@ -57,6 +57,7 @@ var _shot := ""
 func _ready() -> void:
 	seed(7)
 	_trail.blade = _hero.katana
+	_trail.color = Color(1.0, 0.22, 0.1)
 	_build_city()
 	_hero.play(&"idle", 0.0)
 
@@ -138,6 +139,7 @@ func _effects(delta: float) -> void:
 func _ghost() -> void:
 	var material := ShaderMaterial.new()
 	material.shader = preload("res://shaders/ghost.gdshader")
+	material.set_shader_parameter("color", Color(1.0, 0.16, 0.08))
 	material.set_shader_parameter("strength", 0.8)
 	for ghost in _hero.make_ghosts(material):
 		add_child(ghost)
