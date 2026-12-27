@@ -16,10 +16,14 @@ from scipy.sparse.linalg import splu
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
-from build_hero import Hero, line, png, ramp, smooth  # noqa: E402
+from build_hero import CLIPS, Hero, line, png, ramp, smooth  # noqa: E402
 from glb import Reader  # noqa: E402
 from retarget import between, inv, mul, rot, source_globals, unit  # noqa: E402
 
+CLIPS.update({  # Sense, beidhändig
+    "scythe_idle": ("polearm-idle", 0, None, "loop"), "scythe_1": ("two-handed-horizontal-swing", 0, None, ""),
+    "scythe_2": ("golf-drive", 1.0, 2.1, ""), "scythe_3": ("two-handed-overhead-slam", 0, None, ""),
+})
 PX, HEIGHT, FLOOR = 752.7, 1.72, 0.987  # Bildpixel je Netzeinheit, Größe in Metern, Boden im Netz
 SCALE = HEIGHT / 1.978
 
@@ -272,6 +276,9 @@ class Veyra(Hero):
 
     def clip(self, name, t, rots, hips, hold, fingers):
         """Hebt Bewegungen an, deren Sohlen sonst im Boden steckten: ihre Beine sind länger als die der Quelle."""
+        if name.startswith("scythe_idle"):  # die Quelle atmet kaum sichtbar
+            grow = lambda v: v.mean(0) + (v - v.mean(0)) * 4
+            rots, hips = {b: unit(grow(q)) for b, q in rots.items()}, grow(hips)
         low = np.zeros(len(t))
         for S in "LR":
             q, p, at = rots["J_Bip_C_Hips"], hips, "J_Bip_C_Hips"

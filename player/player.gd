@@ -5,6 +5,7 @@ extends CharacterBody3D
 
 signal attack_started(attack: AttackData)
 signal hit_landed(attack: AttackData)
+signal weapon_changed(weapon: WeaponData)
 signal jumped(is_double: bool)
 signal landed(fall_speed: float)
 signal hurt(damage: int)
@@ -24,12 +25,14 @@ const LOCK_ON_CONE := 60.0
 const LOCK_ON_MAX_TURN := 35.0
 
 @export var stats: MovementStats
-@export var combo: Array[AttackData]
+## Getragene Waffen. Gewechselt wird der Reihe nach.
+@export var weapons: Array[WeaponData]
 ## Wird von den Angriffs-Animationen per Keyframe geschaltet.
 @export var chain_open := false
 
 var camera_rig: CameraRig
 var state: PlayerState
+var weapon: WeaponData
 var facing_yaw := 0.0
 var health := MAX_HEALTH
 
@@ -50,6 +53,7 @@ var wall_normal := Vector3.ZERO
 var _hit_stop_left := 0.0
 var _can_cut_jump := false
 var _attack: AttackData
+var _switch_queued := false
 
 @onready var hitbox: ConeHitbox = $Visual/ConeHitbox
 @onready var _visual: Node3D = $Visual
@@ -61,7 +65,7 @@ func _ready() -> void:
 	for child: PlayerState in _states.get_children():
 		child.player = self
 	hitbox.target_hit.connect(_on_target_hit)
-	hitbox.configure(combo[0].reach, combo[0].cone_angle)
+	_equip(weapons[0])
 	change_state(&"Air")
 
 
@@ -73,6 +77,7 @@ func _physics_process(delta: float) -> void:
 			return
 		_animation.speed_scale = 1.0
 
+	_try_switch_weapon()
 	state.tick(delta)
 	var was_airborne := not is_on_floor()
 	var fall_speed := -velocity.y
@@ -123,6 +128,7 @@ func respawn(at: Transform3D) -> void:
 	jump_buffer_left = 0.0
 	attack_buffer_left = 0.0
 	dash_buffer_left = 0.0
+	_switch_queued = false
 	global_position = at.origin
 	facing_yaw = at.basis.get_euler().y
 	_visual.rotation.y = facing_yaw
@@ -319,6 +325,20 @@ func aim_attack() -> void:
 	facing_yaw = wrapf(facing_yaw + clampf(best_angle, -max_turn, max_turn), -PI, PI)
 
 
+## Im Schlag wartet der Wechsel auf das Kombo-Fenster. Der nächste Schlag der Kombo
+## kommt dann schon aus der neuen Waffe.
+func _try_switch_weapon() -> void:
+	if not _switch_queued or (state.name == &"Attack" and not chain_open):
+		return
+	_switch_queued = false
+	_equip(weapons[(weapons.find(weapon) + 1) % weapons.size()])
+
+
+func _equip(next: WeaponData) -> void:
+	weapon = next
+	weapon_changed.emit(weapon)
+
+
 ## Gibt zurück, ob der Treffer gezählt hat (nicht beim Ausweichen).
 func take_hit(damage: int, knockback: Vector3, hit_stop: float) -> bool:
 	if is_invulnerable() or not is_alive() or state.name == &"LevelTurn":
@@ -358,6 +378,8 @@ func _read_buttons() -> void:
 		attack_buffer_left = ATTACK_BUFFER
 	if Input.is_action_just_pressed(&"dash"):
 		dash_buffer_left = stats.jump_buffer
+	if Input.is_action_just_pressed(&"switch_weapon") and is_alive():
+		_switch_queued = true
 
 
 func _tick_timers(delta: float) -> void:

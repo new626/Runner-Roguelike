@@ -42,6 +42,9 @@ const LOOK := {
 @onready var katana: Node3D = find_children("Katana*", "MeshInstance3D", true, false)[0]
 @onready var _face: MeshInstance3D = find_children("Face*", "MeshInstance3D", true, false)[0]
 
+## Die sichtbare Waffe: das Katana aus der Figur oder eine Szene in derselben Hand.
+var weapon: Node3D
+var _weapons: Dictionary[PackedScene, Node3D] = {}
 var _outline := ShaderMaterial.new()
 var _blink := 2.0
 var _ghosts: Array[HeroGhost] = []
@@ -52,17 +55,36 @@ func _ready() -> void:
 	_outline.shader = OUTLINE
 	_outline.set_shader_parameter("color", outline_color)
 	_outline.set_shader_parameter("width", outline_width)
+	weapon = katana
+	_paint(self)
+	_add_springs()
+	_add_ghosts()
+	expression("brow_angry", anger)
+	expression("angry", glare)
+
+
+## Zeigt eine Waffe in der rechten Hand, null ist das Katana der Figur.
+func show_weapon(scene: PackedScene) -> void:
+	weapon.hide()
+	if scene and not _weapons.has(scene):
+		var node: Node3D = scene.instantiate()
+		node.transform = katana.transform
+		katana.get_parent().add_child(node)
+		_paint(node)
+		_weapons[scene] = node
+	weapon = _weapons[scene] if scene else katana
+	weapon.show()
+
+
+## Toon-Material für alle Meshes darunter.
+func _paint(node: Node) -> void:
 	var cache := {}
-	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		for i in mesh.mesh.get_surface_count():
 			var source: BaseMaterial3D = mesh.mesh.surface_get_material(i)
 			if not cache.has(source):
 				cache[source] = _toon(source)
 			mesh.set_surface_override_material(i, cache[source])
-	_add_springs()
-	_add_ghosts()
-	expression("brow_angry", anger)
-	expression("angry", glare)
 
 
 func play(animation: StringName, blend := 0.12, speed := 1.0) -> void:

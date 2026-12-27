@@ -11,6 +11,9 @@ const ATTACKS := {
 	&"slash_1": [&"attack_1", 0.0, 1.6],
 	&"slash_2": [&"attack_2", 0.0, 1.7],
 	&"finisher": [&"attack_3", 0.2, 1.7],
+	&"scythe_1": [&"scythe_1", 0.15, 1.3],
+	&"scythe_2": [&"scythe_2", 0.0, 1.2],
+	&"scythe_3": [&"scythe_3", 0.15, 1.2],
 }
 ## Tempo in m/s, bei dem der Sprint-Clip ohne Rutschen läuft.
 const SPRINT_SPEED := 8.5
@@ -41,7 +44,8 @@ func _ready() -> void:
 	_player.jumped.connect(_on_jumped)
 	_player.landed.connect(_on_landed)
 	_player.attack_started.connect(_on_attack_started)
-	_trail.blade = _hero.katana
+	_player.weapon_changed.connect(_show_weapon)
+	_show_weapon(_player.weapons[0])
 
 
 func _physics_process(delta: float) -> void:
@@ -71,7 +75,7 @@ func _update_animation() -> void:
 			elif speed > 0.5:
 				_hero.play(&"jog", 0.15, clampf(speed / JOG_SPEED, 0.5, 1.6))
 			elif _one_shot_left <= 0.0:
-				_hero.play(&"idle", 0.25)
+				_hero.play(_player.weapon.idle_clip, 0.25)
 		&"Air":
 			if _one_shot_left <= 0.0:
 				_hero.play(&"fall" if _player.velocity.y < -9.0 else &"air", 0.2)
@@ -118,6 +122,13 @@ func _on_landed(fall_speed: float) -> void:
 		_dust.restart()
 	if _player.horizontal_speed() < 0.5:
 		_one_shot(&"land", 0.35, 0.05, 1.5)
+
+
+func _show_weapon(weapon: WeaponData) -> void:
+	_hero.show_weapon(weapon.model)
+	_trail.start_new(_hero.weapon, weapon.trail_base, weapon.trail_tip)
+	if _player.weapon:  # nicht beim ersten Ausrüsten
+		_hero.spawn_ghost(ghost_material, 1.0, GHOST_FADE)
 
 
 func _on_attack_started(attack: AttackData) -> void:

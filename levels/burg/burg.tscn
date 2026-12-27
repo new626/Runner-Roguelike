@@ -7,10 +7,6 @@
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="5_cegan"]
 [ext_resource type="Script" path="res://player/player.gd" id="6_82xsv"]
 [ext_resource type="Resource" path="res://player/movement_stats.tres" id="7_getpj"]
-[ext_resource type="Script" path="res://combat/attack_data.gd" id="8_ryguw"]
-[ext_resource type="Resource" path="res://combat/attacks/slash_1.tres" id="9_d13ii"]
-[ext_resource type="Resource" path="res://combat/attacks/slash_2.tres" id="10_1u8w0"]
-[ext_resource type="Resource" path="res://combat/attacks/finisher.tres" id="11_0odxb"]
 [ext_resource type="PackedScene" path="res://camera/camera_rig.tscn" id="12_lswn8"]
 [ext_resource type="Script" path="res://camera/camera_rig.gd" id="13_a6jrf"]
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="14_xuqvo"]
@@ -75,7 +71,6 @@ collision_mask = 5
 floor_snap_length = 0.3
 script = ExtResource("6_82xsv")
 stats = ExtResource("7_getpj")
-combo = Array[ExtResource("8_ryguw")]([ExtResource("9_d13ii"), ExtResource("10_1u8w0"), ExtResource("11_0odxb")])
 
 [node name="CameraRig" type="Node3D" parent="." instance=ExtResource("12_lswn8")]
 process_physics_priority = 10

@@ -6,6 +6,7 @@ const AIR_GRAVITY_SCALE := 0.45
 const BRAKE := 70.0
 
 var step := 0
+var attack: AttackData
 
 
 func enter() -> void:
@@ -19,7 +20,6 @@ func exit() -> void:
 
 func tick(delta: float) -> void:
 	player.apply_gravity(delta * (1.0 if player.is_on_floor() else AIR_GRAVITY_SCALE))
-	var attack: AttackData = player.combo[step]
 	var advance := attack.advance_speed
 	if not player.is_on_floor():
 		advance = minf(advance, player.horizontal_speed())
@@ -32,7 +32,7 @@ func tick(delta: float) -> void:
 
 	if player.try_dash() or player.try_jump():
 		return
-	if player.chain_open and player.attack_buffer_left > 0.0 and step + 1 < player.combo.size():
+	if player.chain_open and player.attack_buffer_left > 0.0 and step + 1 < player.weapon.combo.size():
 		step += 1
 		_start_step()
 	elif not player.is_attack_animation_playing():
@@ -42,4 +42,5 @@ func tick(delta: float) -> void:
 func _start_step() -> void:
 	player.attack_buffer_left = 0.0
 	player.aim_attack()
-	player.play_attack(player.combo[step])
+	attack = player.weapon.combo[step]
+	player.play_attack(attack)

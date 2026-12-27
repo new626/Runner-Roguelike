@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://combat/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://combat/attack_data.gd" id="2"]
+[ext_resource type="Resource" path="res://combat/attacks/scythe_1.tres" id="3"]
+[ext_resource type="Resource" path="res://combat/attacks/scythe_2.tres" id="4"]
+[ext_resource type="Resource" path="res://combat/attacks/scythe_3.tres" id="5"]
+[ext_resource type="PackedScene" path="res://assets/models/scythe/scythe.glb" id="6"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Sense"
+model = ExtResource("6")
+idle_clip = &"scythe_idle"
+combo = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5")])
+trail_base = Vector3(0.1, -0.03, -0.75)
+trail_tip = Vector3(0.75, -0.03, -1.1)
