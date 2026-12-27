@@ -33,6 +33,7 @@ func _run() -> void:
 	await _test_enemy_models()
 	main.queue_free()
 	await process_frame
+	await preload("res://tests/knight_test.gd").new().run(self)
 	print("%d Fehler" % failures if failures else "Alle Tests bestanden")
 	quit(1 if failures else 0)
 

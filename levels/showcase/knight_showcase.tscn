@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://levels/showcase/knight_showcase.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/knight/knight.tscn" id="2"]
+[ext_resource type="Script" path="res://levels/cloister.gd" id="3"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.035, 0.035, 0.085, 1)
@@ -41,6 +42,9 @@ light_color = Color(0.86, 0.88, 1, 1)
 light_energy = 1.35
 shadow_enabled = true
 directional_shadow_max_distance = 40.0
+
+[node name="Kreuzgang" type="Node3D" parent="."]
+script = ExtResource("3")
 
 [node name="Knight" parent="." instance=ExtResource("2")]
 

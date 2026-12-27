@@ -7,8 +7,15 @@ signal attack_started(attack: AttackData)
 signal hit_landed(attack: AttackData)
 signal jumped(is_double: bool)
 signal landed(fall_speed: float)
+signal hurt(damage: int)
+## Die Sterbebewegung ist vorbei, jetzt darf neu gestartet werden.
+signal died
+signal respawned
 
 const ATTACK_BUFFER := 0.25
+const MAX_HEALTH := 100
+## Unverwundbar nach einem Treffer, in Sekunden.
+const HURT_PROTECTION := 0.9
 ## Abstand von der Körpermitte, in dem eine Wand zum Wallrun reicht.
 const WALL_REACH := 0.85
 const LOCK_ON_RANGE := 5.5
@@ -24,6 +31,7 @@ const LOCK_ON_MAX_TURN := 35.0
 var camera_rig: CameraRig
 var state: PlayerState
 var facing_yaw := 0.0
+var health := MAX_HEALTH
 
 var coyote_left := 0.0
 var jump_buffer_left := 0.0
@@ -95,11 +103,17 @@ func is_invulnerable() -> bool:
 	return invulnerable_left > 0.0
 
 
+func is_alive() -> bool:
+	return health > 0
+
+
 func is_hit_stopped() -> bool:
 	return _hit_stop_left > 0.0
 
 
 func respawn(at: Transform3D) -> void:
+	health = MAX_HEALTH
+	invulnerable_left = 0.0
 	change_state(&"Air")
 	wall_normal = Vector3.ZERO
 	wall_jump_lock_left = 0.0
@@ -113,6 +127,7 @@ func respawn(at: Transform3D) -> void:
 	facing_yaw = at.basis.get_euler().y
 	_visual.rotation.y = facing_yaw
 	reset_physics_interpolation()
+	respawned.emit()
 
 
 #region Bewegung
@@ -302,6 +317,20 @@ func aim_attack() -> void:
 			best_angle = angle
 	var max_turn := deg_to_rad(LOCK_ON_MAX_TURN)
 	facing_yaw = wrapf(facing_yaw + clampf(best_angle, -max_turn, max_turn), -PI, PI)
+
+
+## Gibt zurück, ob der Treffer gezählt hat (nicht beim Ausweichen).
+func take_hit(damage: int, knockback: Vector3, hit_stop: float) -> bool:
+	if is_invulnerable() or not is_alive() or state.name == &"LevelTurn":
+		return false
+	health = maxi(health - damage, 0)
+	invulnerable_left = HURT_PROTECTION
+	velocity = knockback
+	face(-knockback)
+	change_state(&"Hurt")
+	_hit_stop_left = hit_stop
+	hurt.emit(damage)
+	return true
 
 
 func _on_target_hit(target: Node3D) -> void:

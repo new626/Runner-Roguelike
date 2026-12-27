@@ -79,6 +79,8 @@ func _update_animation() -> void:
 			_hero.play(&"dash", 0.05, 1.4)
 		&"WallRun":
 			_hero.play(&"wall_run" if _player.wall_side > 0 else &"wall_run_left", 0.12, 1.05)
+		&"Hurt":
+			_hero.play(&"hit" if _player.is_alive() else &"death", 0.06)
 		&"LevelTurn":
 			_hero.play(&"fall", 0.2)
 

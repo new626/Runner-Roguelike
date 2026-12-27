@@ -35,6 +35,16 @@ func _ready() -> void:
 	material_override = material
 
 
+## Spur an die Klinge eines Gegners hängen. Sie wird erst gezeichnet, wenn dessen Knochen
+## fertig sind, sonst hinkt sie ein Bild hinterher.
+func follow(model: EnemyModel) -> void:
+	blade = model.blade
+	base_offset = Vector3(0, model.blade_length * 0.5, 0)
+	tip_offset = Vector3(0, model.blade_length, 0)
+	set_process(false)
+	model.skeleton.skeleton_updated.connect(func() -> void: _process(get_process_delta_time()))
+
+
 func _process(delta: float) -> void:
 	for point in _points:
 		point[2] += delta

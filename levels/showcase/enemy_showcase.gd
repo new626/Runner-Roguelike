@@ -39,14 +39,9 @@ func _ready() -> void:
 	_build_city()
 	for model: EnemyModel in [_ronin, _shogun]:
 		var trail := BladeTrail.new()
-		trail.blade = model.blade
-		trail.base_offset = Vector3(0, model.blade_length * 0.55, 0)
-		trail.tip_offset = Vector3(0, model.blade_length, 0)
 		trail.color = (ORANGE if model == _shogun else PINK) * Color(0.45, 0.45, 0.45)
 		add_child(trail)
-		# Erst wenn die Knochen fertig sind, sonst hängt die Spur ein Bild hinter der Klinge.
-		trail.set_process(false)
-		model.skeleton.skeleton_updated.connect(func() -> void: trail._process(get_process_delta_time()))
+		trail.follow(model)
 		_trails[model] = trail
 	_hero.play(&"idle", 0.0)
 

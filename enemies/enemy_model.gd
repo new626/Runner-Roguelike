@@ -29,7 +29,10 @@ const SPRINGS := {"Sash": [0.35, 0.45, 1.6], "Coat": [0.9, 0.5, 2.6], "Cape": [0
 var blade := BoneAttachment3D.new()
 var _spin := 0.0
 var _time := 0.0
-var _glowing: Array[ShaderMaterial] = []
+var _boost := 1.0
+## Leuchtende Materialien mit ihrer Grundstärke und alle übrigen.
+var _glowing: Dictionary[ShaderMaterial, float] = {}
+var _solid: Array[ShaderMaterial] = []
 var _shards: Array[int] = []
 
 
@@ -53,16 +56,29 @@ func play(animation: StringName, blend := 0.12, speed := 1.0) -> void:
 
 
 ## Wie play(), beginnt aber immer von vorn.
-func restart(animation: StringName, blend := 0.12, speed := 1.0) -> void:
+func restart(animation: StringName, blend := 0.12, speed := 1.0, from := 0.0) -> void:
 	player.stop(true)
 	player.play(animation, blend, speed)
+	player.seek(from, true)
+
+
+## Helligkeit der Runenenergie: höher beim Ausholen, 0 = erloschen.
+func set_boost(amount: float) -> void:
+	_boost = amount
+
+
+## Weißes Aufblitzen bei einem Treffer.
+func set_flash(amount: float) -> void:
+	for mat in _solid:
+		mat.set_shader_parameter("rim", lerpf(rim, 14.0, amount))
+		mat.set_shader_parameter("shade", SHADOW_TINT.lightened(lerpf(0.15, 1.0, amount)))
 
 
 func _process(delta: float) -> void:
 	_time += delta
-	if pulse > 0.0:
-		for mat in _glowing:
-			mat.set_shader_parameter("glow", glow * (1.0 + pulse * sin(_time * 3.1) * sin(_time * 1.3)))
+	var breath := _boost * (1.0 + pulse * sin(_time * 3.1) * sin(_time * 1.3))
+	for mat in _glowing:
+		mat.set_shader_parameter("glow", _glowing[mat] * breath)
 	for i in _shards.size(): # Splitter schweben
 		var home := skeleton.get_bone_rest(_shards[i])
 		var drift := Vector3(sin(_time * 1.3 + i * 2.0), sin(_time * 1.7 + i), cos(_time * 1.1 + i * 3.0)) * 0.018 * bulk
@@ -90,11 +106,10 @@ func _toon(source: BaseMaterial3D, outline: ShaderMaterial) -> ShaderMaterial:
 		mat.set_shader_parameter("threshold", 0.42)
 	if glowing:
 		mat.set_shader_parameter("glow_tex", _ramp(color, color))
-		mat.set_shader_parameter("glow", glow * (0.35 if source.resource_name == "ember" else 1.0))
-		if source.resource_name == "glow":
-			_glowing.append(mat)
+		_glowing[mat] = glow * (0.35 if source.resource_name == "ember" else 1.0)
 	else:
 		mat.next_pass = outline
+		_solid.append(mat)
 	return mat
 
 
