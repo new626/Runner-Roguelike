@@ -1,5 +1,7 @@
 // Stein im Anime-Look mit drei Lichtstufen: gemalte Texturen in Weltkoordinaten oder, bei painted = 0, gerechnete Blöcke mit Fugen.
 shader_type spatial;
+#include "world_bend.gdshaderinc"
+#include "castle_fog.gdshaderinc"
 uniform vec3 base : source_color = vec3(0.30, 0.31, 0.38);
 uniform vec3 shade : source_color = vec3(0.33, 0.32, 0.47);
 uniform vec2 block = vec2(1.5, 0.72);
@@ -27,6 +29,7 @@ float noise(vec2 p) {
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_normal = normalize(mat3(MODEL_MATRIX) * NORMAL);
+	bend_vertex(VERTEX, NORMAL, MODEL_MATRIX, IN_SHADOW_PASS);
 }
 
 void fragment() {
@@ -61,13 +64,14 @@ void fragment() {
 	ALBEDO = c * (1.0 - 0.72 * seam);
 	ROUGHNESS = 0.8; // unter 1 heißt für ink_lines.gdshader: hier Konturen ziehen
 	SPECULAR = 0.0;
+	FOG = castle_fog(length(VERTEX), world.y);
 }
 
 void light() {
 	float half_lambert = dot(NORMAL, LIGHT) * 0.5 + 0.5;
 	vec3 c = LIGHT_COLOR / PI;
 	if (LIGHT_IS_DIRECTIONAL) {
-		float lit = smoothstep(0.54, 0.57, half_lambert) * smoothstep(0.3, 0.6, ATTENUATION);
+		float lit = smoothstep(0.54, 0.57, half_lambert) * smoothstep(0.3, 0.6, bend_shadow(ATTENUATION, world));
 		float bright = smoothstep(0.80, 0.83, half_lambert) * lit;
 		DIFFUSE_LIGHT += c * mix(shade, vec3(0.86), lit) + c * 0.22 * bright;
 	} else {

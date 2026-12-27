@@ -6,12 +6,16 @@ var _checkpoint: Checkpoint
 @onready var player: Player = $Player
 @onready var camera_rig: CameraRig = $CameraRig
 @onready var hud: Hud = $Hud
+@onready var _world_bend: WorldBend = get_node_or_null("Weltbiegung")
 
 
 func _ready() -> void:
 	player.camera_rig = camera_rig
 	camera_rig.target = player
 	hud.player = player
+	if _world_bend:
+		_world_bend.target = player
+		hud.world_bend = _world_bend
 	player.hit_landed.connect(_on_hit_landed)
 	player.hurt.connect(func(_damage: int) -> void: camera_rig.shake(0.35))
 	player.died.connect(_respawn)
@@ -38,6 +42,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		hud.toggle_help()
 	elif event.is_action_pressed(&"toggle_hitbox"):
 		player.hitbox.show_debug = not player.hitbox.show_debug
+	elif event.is_action_pressed(&"toggle_world_bend") and _world_bend:
+		_world_bend.next_mode()
 	elif event.is_action_pressed(&"toggle_camera_cut"):
 		GameSettings.hard_camera_cut = not GameSettings.hard_camera_cut
 		GameSettings.save()

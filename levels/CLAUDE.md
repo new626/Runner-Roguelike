@@ -6,3 +6,4 @@
 - Leuchtfarben: Grün hilft (Absprungkanten, Wallrun-Wände), Rot tut weh, Magenta ist Verderbnis, Gold ist selten. Cyan gehört nur der Heldin.
 - Wallrun-Wände sind heller als der übrige Stein, damit sich die Figur abhebt.
 - `burg/burg_parts.gd` ist der Baukasten für Burgteile, `burg/burg.tscn` das spielbare Level und Startszene. `main.tscn` bleibt die Greybox-Teststrecke.
+- `world_bend.gd` biegt die sichtbare Welt, die Kollision bleibt flach. Damit sich alles mitbiegt: Teile und Lichter aus `BurgParts` nehmen (`box`, `glow`, `light`), kein StandardMaterial3D. Ohne den Knoten `Weltbiegung` ist eine Szene flach.

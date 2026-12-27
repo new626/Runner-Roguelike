@@ -7,10 +7,28 @@ const WALL_START := -34.0
 var player: Player
 var wall_done := false
 var knight_ok := false
+var bend_ok := false
 
 
 func _initialize() -> void:
 	_run.call_deferred()
+
+
+## Nah bei der Figur ist nichts gebogen, in der Ferne steigt die Welt oder fällt ab, ohne Sprung am Übergang.
+func _check_bend(bend: WorldBend) -> void:
+	var at := player.global_position
+	for i in 5:
+		await process_frame
+	var near := at + Vector3(0, 2, -bend.start + 0.1)
+	var edge := at + Vector3(0, 2, -bend.start - 0.1)
+	var far := at + Vector3(0, 0, -100)
+	var passed := bend.bend_point(near) == near and bend.bend_point(edge).distance_to(edge) < 0.05 \
+			and bend.bend_point(far).y > at.y + 10.0
+	bend.next_mode()
+	for i in 90:
+		await process_frame
+	bend_ok = passed and bend.bend_point(far).y < at.y - 10.0
+	print("%s Welt biegt sich hoch und runter" % ("ok" if bend_ok else "FEHLER"))
 
 
 ## Der Ritter im Hof besiegt eine stehende Figur, danach steht sie am Hof-Rücksetzpunkt und er schläft wieder.
@@ -40,6 +58,7 @@ func _run() -> void:
 	var main: Node3D = load("res://levels/burg/burg.tscn").instantiate()
 	root.add_child(main)
 	player = main.player
+	await _check_bend(main.get_node("Weltbiegung"))
 	await _check_knight(main)
 	for spawn: Node in get_nodes_in_group("enemy_spawns"):
 		spawn.queue_free()  # hier geht es nur um den Weg
@@ -83,7 +102,7 @@ func _run() -> void:
 			await _tap_jump()
 	var passed: bool = reached[0] and falls[0] == 0 and slid
 	print("ok      Bot schafft die Burg ohne Sturz" if passed else "FEHLER  Bot: Ziel %s, Stürze %d, zuletzt %s" % [reached[0], falls[0], player.global_position])
-	quit(0 if passed and knight_ok else 1)
+	quit(0 if passed and knight_ok and bend_ok else 1)
 
 
 func _steer() -> void:

@@ -9,6 +9,7 @@ const STATE_NAMES := {
 const COMBO_TIMEOUT := 1.5
 
 var player: Player
+var world_bend: WorldBend
 
 var _hits := 0
 var _combo_left := 0.0
@@ -34,6 +35,8 @@ func _process(delta: float) -> void:
 			"   UNVERWUNDBAR" if player.is_invulnerable() else "",
 			"harter Schnitt" if GameSettings.hard_camera_cut else "weiche Drehung",
 		]
+		if world_bend:
+			_status.text += "\nF4  Welt gebogen: " + world_bend.mode_name()
 
 
 func add_hit() -> void:

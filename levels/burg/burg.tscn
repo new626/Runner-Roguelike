@@ -12,6 +12,8 @@
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="14_xuqvo"]
 [ext_resource type="Script" path="res://ui/hud.gd" id="15_qsp4k"]
 
+[ext_resource type="Script" path="res://levels/world_bend.gd" id="30"]
+
 [sub_resource type="ShaderMaterial" id="sky_mat"]
 shader = ExtResource("3")
 
@@ -34,8 +36,6 @@ fog_light_color = Color(0.38, 0.44, 0.57, 1)
 fog_depth_begin = 14.0
 fog_depth_end = 260.0
 fog_depth_curve = 0.8
-fog_height = -9.0
-fog_height_density = 0.16
 fog_sky_affect = 0.0
 
 [sub_resource type="ShaderMaterial" id="ink"]
@@ -75,6 +75,9 @@ stats = ExtResource("7_getpj")
 [node name="CameraRig" type="Node3D" parent="." instance=ExtResource("12_lswn8")]
 process_physics_priority = 10
 script = ExtResource("13_a6jrf")
+
+[node name="Weltbiegung" type="Node" parent="."]
+script = ExtResource("30")
 
 [node name="Hud" type="CanvasLayer" parent="." instance=ExtResource("14_xuqvo")]
 script = ExtResource("15_qsp4k")
