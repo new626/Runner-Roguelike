@@ -30,8 +30,9 @@ func _process(delta: float) -> void:
 	if player:
 		_health.value = player.health
 		_weapon.text = player.weapon.display_name
-		_status.text = "%s   %.1f m/s%s\nKamera: %s" % [
+		_status.text = "%s   %.1f m/s%s%s\nKamera: %s" % [
 			STATE_NAMES[player.state.name], player.horizontal_speed(),
+			"   Schwung +%d %%" % roundi(player.momentum.amount * 100.0) if player.momentum.amount >= 0.005 else "",
 			"   UNVERWUNDBAR" if player.is_invulnerable() else "",
 			"harter Schnitt" if GameSettings.hard_camera_cut else "weiche Drehung",
 		]

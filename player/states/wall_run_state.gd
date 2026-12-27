@@ -11,7 +11,7 @@ var _time_left := 0.0
 func enter() -> void:
 	_time_left = player.stats.wall_run_duration
 	_along = player.horizontal_velocity().slide(player.wall_normal).normalized()
-	_speed = maxf(player.horizontal_speed(), player.stats.run_speed)
+	_speed = maxf(player.horizontal_speed(), player.run_speed())
 	player.wall_side = 1 if _along.cross(Vector3.UP).dot(player.wall_normal) < 0.0 else -1
 	player.velocity.y = clampf(player.velocity.y, 0.0, player.stats.wall_run_lift)
 	player.air_jumps_left = player.stats.air_jumps

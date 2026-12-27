@@ -6,8 +6,9 @@ extends Node3D
 @export var follow_rate := 25.0
 @export var fall_follow_rate := 20.0
 @export var focus_height := 1.7
-## Dauer der weichen 180°-Drehung in Sekunden.
+## Dauer der weichen Drehung um 180° in Sekunden. Um 90° geht es schneller.
 @export var turn_duration := 0.7
+@export var quarter_turn_duration := 0.5
 ## Wie weit die Kamera mitten in der Drehung heranfährt. Ohne das verdeckt
 ## die Kante der oberen Ebene die fallende Figur.
 @export_range(0.0, 0.8) var turn_zoom := 0.5
@@ -16,6 +17,8 @@ extends Node3D
 @export var base_fov := 70.0
 ## Zusätzliches Sichtfeld im Dash, für mehr Tempogefühl.
 @export var dash_fov_boost := 10.0
+## Dasselbe bei vollem Schwung.
+@export var momentum_fov_boost := 6.0
 
 ## Neigung beim Wallrun. Aus, wenn der harte Schnitt gewählt ist (Übelkeit).
 @export var wall_tilt_degrees := 5.0
@@ -37,13 +40,16 @@ extends Node3D
 
 var target: Player
 var yaw := 0.0
-## 0 bis PI während der Drehung. Daran hängt auch das Tempo der Figur.
+## Ganzer Drehwinkel und Fortschritt (0 bis 1). Daran hängt auch das Tempo der Figur.
 var turn_angle := 0.0
+var turn_progress := 0.0
 var is_turning := false
 
 ## Blick entlang der Strecke. Dorthin kehrt die Kamera nach einem Kampf zurück.
 var _run_yaw := 0.0
 var _turn_start := 0.0
+var _turn_sweep := 0.0
+var _turn_zoom := 0.0
 var _tween: Tween
 var _shake := 0.0
 var _low := 0.0
@@ -78,6 +84,7 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	if target:
 		var boost := dash_fov_boost if target.state.name == &"Dash" else 0.0
+		boost += momentum_fov_boost * target.momentum.amount / target.stats.momentum_max
 		_camera.fov = lerpf(_camera.fov, base_fov + boost, 1.0 - exp(-12.0 * delta))
 	_shake = move_toward(_shake, 0.0, delta * 1.2)
 	_camera.h_offset = randf_range(-1.0, 1.0) * _shake
@@ -105,20 +112,34 @@ func _follow_fight(delta: float) -> void:
 	yaw = wrapf(yaw + clampf(step * (1.0 - exp(-4.0 * delta)), -limit, limit), -PI, PI)
 
 
-## Dreht um 180°. Mit hard_cut springt die Ansicht ohne Schwenk (gegen Übelkeit).
-func turn_around(hard_cut: bool) -> void:
+## Dreht um den Winkel, positiv nach links. Mit hard_cut springt die Ansicht ohne Schwenk (gegen Übelkeit).
+func turn(angle: float, hard_cut: bool) -> void:
+	turn_angle = angle
 	_turn_start = yaw
+	# Ein Kampf kann den Blick verschoben haben. Das Ziel zählt ab der Laufrichtung.
+	_turn_sweep = angle + angle_difference(yaw, _run_yaw)
+	var quarter := absf(angle) < 2.0
+	_turn_zoom = 0.0 if hard_cut else turn_zoom
 	if hard_cut:
-		_set_turn_angle(PI)
-		_pivot.rotation.y = yaw
-		_place_camera(1.0)
-		reset_physics_interpolation()
-		return
+		_cut()
+		if not quarter:
+			return
 	is_turning = true
 	_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_tween.tween_method(_set_turn_angle, 0.0, PI, turn_duration)
+	if hard_cut:
+		# Nur der Blick springt. Die Figur fliegt dieselbe Kurve wie sonst, sonst verfehlt sie den Ausgang.
+		_tween.tween_property(self, "turn_progress", 1.0, quarter_turn_duration).from(0.0)
+	else:
+		_tween.tween_method(_set_turn_progress, 0.0, 1.0, quarter_turn_duration if quarter else turn_duration)
 	_tween.tween_callback(func() -> void: is_turning = false)
+
+
+func _cut() -> void:
+	_set_turn_progress(1.0)
+	_pivot.rotation.y = yaw
+	_place_camera(1.0)
+	reset_physics_interpolation()
 
 
 func snap_to_target(new_yaw: float) -> void:
@@ -142,16 +163,17 @@ func shake(strength: float) -> void:
 	_shake = maxf(_shake, strength)
 
 
-func _set_turn_angle(angle: float) -> void:
-	turn_angle = angle
-	yaw = wrapf(_turn_start + angle, -PI, PI)
-	_run_yaw = yaw
+func _set_turn_progress(progress: float) -> void:
+	turn_progress = progress
+	yaw = wrapf(_turn_start + _turn_sweep * progress, -PI, PI)
+	if progress == 1.0:
+		_run_yaw = yaw
 
 
 ## Bei Hindernissen sofort heran, danach sanft zurück.
 func _place_camera(recover_weight: float) -> void:
 	var free_length := minf(
-			_arm.get_hit_length(), _arm.spring_length * _zoom * (1.0 - turn_zoom * sin(turn_angle)))
+			_arm.get_hit_length(), _arm.spring_length * _zoom * (1.0 - _turn_zoom * sin(turn_progress * PI)))
 	var current := _camera.position.distance_to(_arm.position)
 	var length := minf(free_length, lerpf(current, free_length, recover_weight))
 	_camera.position = _arm.position + _arm.basis.z * length

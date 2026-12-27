@@ -31,6 +31,7 @@ func _run() -> void:
 	await _test_attack_stops_at_edge()
 	await _test_wall_run()
 	await _test_slide()
+	await _test_momentum()
 	await _test_whole_course()
 	await _test_enemy_models()
 	main.queue_free()
@@ -317,6 +318,7 @@ func _test_slide() -> void:
 		await physics_frame
 		if player.state.name == &"Ground" and not player.is_low:
 			break
+	_check("Drunter durch gibt Schwung", player.momentum.amount > 0.0)
 	_check("Kommt hinten heraus und steht auf", not player.is_low and player.global_position.z < -12.0)
 	beam.queue_free()
 
@@ -335,6 +337,45 @@ func _test_slide() -> void:
 	await _tap("jump")
 	_check("Sprung aus dem Rutschen", player.state.name == &"Air" and player.velocity.y > 5.0)
 	_release_all()
+
+
+func _test_momentum() -> void:
+	var stats := player.stats
+	await _place(Vector3(0, 0, 0))
+	await _jump_height(true)
+	_check("Hüpfen auf der Stelle gibt keinen Schwung", player.momentum.amount == 0.0)
+
+	await _place(Vector3(0, 0, -28))
+	Input.action_press("move_forward")
+	while player.global_position.z > -33.5:
+		await physics_frame
+	await _tap("jump", 12)
+	while not player.is_on_floor():
+		await physics_frame
+	await _ticks(10)
+	_check("Sprung über die Lücke gibt Schwung", is_equal_approx(player.momentum.amount, stats.momentum_step))
+	_check("Schwung macht schneller", player.horizontal_speed() > stats.run_speed * 1.03)
+	_release_all()
+
+	for i in 20:
+		player.momentum.gain()
+	_check("Schwung hat eine Obergrenze", is_equal_approx(player.momentum.amount, stats.momentum_max))
+	await _ticks(int(stats.momentum_hold * 60.0) - 10)
+	_check("Schwung hält eine Weile", is_equal_approx(player.momentum.amount, stats.momentum_max))
+	await _ticks(int(stats.momentum_max / stats.momentum_fade * 60.0) + 20)
+	_check("Danach klingt er ab", player.momentum.amount == 0.0)
+	player.momentum.gain()
+	player.take_hit(1, Vector3.ZERO, 0.0)
+	_check("Ein Treffer nimmt den Schwung", player.momentum.amount == 0.0)
+	await _ticks(40)
+
+	var dummy: TrainingDummy = main.get_node("Ebene1/Puppe1")
+	await _ticks(180)  # falls sie noch vom letzten Test am Boden liegt
+	await _place(dummy.global_position + Vector3(0, 0, 1.8))
+	dummy.health = 1
+	await _tap("attack")
+	await _ticks(20)
+	_check("Besiegter Gegner gibt Schwung", is_equal_approx(player.momentum.amount, stats.momentum_step))
 
 
 ## Ein Bot läuft die ganze Strecke. Beweist, dass jede Lücke schaffbar ist.

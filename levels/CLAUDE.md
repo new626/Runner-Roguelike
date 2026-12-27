@@ -1,9 +1,10 @@
 # Level
 
 - Räume sind Szenen mit Ein- und Ausgängen. Der Generator setzt sie zufällig zusammen; derselbe Seed ergibt denselben Run.
-- Ein Übergang ist ein Fall nach unten. Er löst die 180°-Drehung in `camera/` aus.
+- Ein Übergang ist ein Fall nach unten. Er dreht die Laufrichtung um 180° oder um 90° nach links oder rechts (`LevelTransition.turn_degrees`).
 - Welt: im Runenturm, gotische Dark Fantasy mit wenig Neon, keine moderne Stadt. Burg, Kerker, Untergrund, später auch Sumpf und Wüste.
 - Leuchtfarben: Grün hilft (Absprungkanten, Wallrun-Wände), Rot tut weh, Magenta ist Verderbnis, Gold ist selten. Cyan gehört nur der Heldin.
 - Wallrun-Wände sind heller als der übrige Stein, damit sich die Figur abhebt.
+- `kerker/` probiert die 90°-Schächte aus: `kerker.gd` hängt Gänge aus `kerker_gang.gd` aneinander, jeder endet mit Schacht oder Ziel. Taste 2 startet ihn.
 - `burg/burg_parts.gd` ist der Baukasten für Burgteile, `burg/burg.tscn` das spielbare Level und Startszene. `main.tscn` bleibt die Greybox-Teststrecke.
 - `world_bend.gd` biegt die sichtbare Welt, die Kollision bleibt flach. Damit sich alles mitbiegt: Teile und Lichter aus `BurgParts` nehmen (`box`, `glow`, `light`), kein StandardMaterial3D. Ohne den Knoten `Weltbiegung` ist eine Szene flach.

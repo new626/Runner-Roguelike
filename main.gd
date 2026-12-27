@@ -69,12 +69,12 @@ func _respawn() -> void:
 	camera_rig.snap_to_target(_checkpoint.global_rotation.y)
 
 
-func _on_transition_entered() -> void:
+func _on_transition_entered(turn_degrees: int) -> void:
 	if camera_rig.is_turning:
 		return
 	# Reihenfolge wichtig: Die Figur merkt sich ihr Tempo vor der Drehung.
 	player.begin_level_turn()
-	camera_rig.turn_around(GameSettings.hard_camera_cut)
+	camera_rig.turn(deg_to_rad(turn_degrees), GameSettings.hard_camera_cut)
 
 
 func _on_hit_landed(attack: AttackData) -> void:

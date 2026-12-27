@@ -16,7 +16,7 @@ func enter() -> void:
 
 func exit() -> void:
 	# Kein Überschuss-Tempo mitnehmen, sonst wird jeder Dash zum Weitsprung.
-	var speed := minf(player.horizontal_speed(), player.stats.run_speed)
+	var speed := minf(player.horizontal_speed(), player.run_speed())
 	player.set_horizontal_velocity(_direction * speed)
 	player.dash_cooldown_left = player.stats.dash_cooldown
 
