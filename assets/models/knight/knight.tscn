@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/knight/knight.glb" id="1"]
+[ext_resource type="Script" path="res://enemies/enemy_model.gd" id="2"]
+
+[sub_resource type="Curve" id="fade"]
+_data = [Vector2(0, 0), 0.0, 6.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.5, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="StandardMaterial3D" id="spark_mat"]
+shading_mode = 0
+albedo_color = Color(2.6, 0.12, 0.3, 1)
+
+[sub_resource type="BoxMesh" id="spark"]
+material = SubResource("spark_mat")
+size = Vector3(0.007, 0.02, 0.007)
+
+[node name="Knight" instance=ExtResource("1")]
+script = ExtResource("2")
+rim_color = Color(0.62, 0.68, 1, 1)
+rim = 3.0
+brush = 0.05
+pulse = 0.25
+bulk = 1.1
+blade_length = 1.23
+
+[node name="Funken" type="CPUParticles3D" parent="."]
+position = Vector3(0, 1.0, 0)
+amount = 18
+lifetime = 1.6
+mesh = SubResource("spark")
+emission_shape = 3
+emission_box_extents = Vector3(0.35, 0.7, 0.3)
+direction = Vector3(0, 1, 0)
+spread = 25.0
+gravity = Vector3(0, 0.6, 0)
+initial_velocity_min = 0.15
+initial_velocity_max = 0.5
+scale_amount_curve = SubResource("fade")

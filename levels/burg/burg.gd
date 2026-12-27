@@ -17,6 +17,7 @@ func _ready() -> void:
 	_gate(-104.0)
 	_courtyard(-107.0, -136.0)
 	_surroundings()
+	randomize() # sonst wählt der Ritter in jedem Lauf dieselben Angriffe
 
 
 func _rampart(from: float, to: float) -> void:

@@ -19,6 +19,7 @@ Lies nur den Ordner zu deinem Thema. Seine `CLAUDE.md` lädt von selbst, sobald 
 | Modelle, Animationen, Texturen, Audio | `assets/` |
 | Blender-Skripte | `tools/blender/` |
 | Heldenfigur bauen (Outfit, Bewegungen) | `tools/hero/` |
+| Bau-Skript für Gegner und Bosse | `tools/enemies/` |
 | Automatische Tests | `tests/` |
 | Offene Entscheidungen | `docs/offen.md` |
 

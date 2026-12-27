@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/showcase/enemy_showcase.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/hero/hero.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/ronin/ronin.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/shogun/shogun.tscn" id="4"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.02, 0.015, 0.075, 1)
+sky_horizon_color = Color(0.36, 0.12, 0.46, 1)
+sky_curve = 0.18
+ground_bottom_color = Color(0.05, 0.02, 0.14, 1)
+ground_horizon_color = Color(0.36, 0.12, 0.46, 1)
+sun_angle_max = 0.0
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.48, 0.9, 1)
+ambient_light_energy = 0.38
+glow_enabled = true
+glow_intensity = 0.75
+glow_bloom = 0.04
+glow_hdr_threshold = 1.05
+fog_enabled = true
+fog_light_color = Color(0.22, 0.09, 0.38, 1)
+fog_density = 0.0065
+fog_sky_affect = 0.0
+
+[node name="EnemyShowcase" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Mond" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-42, 150, 0)
+light_color = Color(0.93, 0.93, 1, 1)
+light_energy = 0.95
+shadow_enabled = true
+directional_shadow_max_distance = 30.0
+
+[node name="Hero" parent="." instance=ExtResource("2")]
+
+[node name="Ronin" parent="." instance=ExtResource("3")]
+
+[node name="Shogun" parent="." instance=ExtResource("4")]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+current = true
+far = 260.0

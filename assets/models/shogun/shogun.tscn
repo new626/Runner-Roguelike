@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/shogun/shogun.glb" id="1"]
+[ext_resource type="Script" path="res://enemies/enemy_model.gd" id="2"]
+
+[node name="Shogun" instance=ExtResource("1")]
+script = ExtResource("2")
+rim_color = Color(1, 0.5, 0.3, 1)
+bulk = 1.6
+blade_length = 2.05

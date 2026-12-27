@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://levels/burg/burg.gd" id="1"]
 [ext_resource type="Script" path="res://levels/checkpoint.gd" id="2"]
 [ext_resource type="Script" path="res://levels/goal.gd" id="3"]
-[ext_resource type="PackedScene" path="res://enemies/training_dummy.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://enemies/knight/knight.tscn" id="4"]
 
 [sub_resource type="BoxShape3D" id="bahn"]
 size = Vector3(8, 6, 3)
@@ -78,17 +78,4 @@ shape = SubResource("tuer")
 position = Vector3(0, 0, -121.5)
 rotation_degrees = Vector3(0, 180, 0)
 
-[node name="Puppe" parent="Gegner1" instance=ExtResource("4")]
-
-[node name="Gegner2" type="Marker3D" parent="." groups=["enemy_spawns"]]
-position = Vector3(-4.5, 0, -127)
-rotation_degrees = Vector3(0, 180, 0)
-
-[node name="Puppe" parent="Gegner2" instance=ExtResource("4")]
-
-[node name="Gegner3" type="Marker3D" parent="." groups=["enemy_spawns"]]
-position = Vector3(4.5, 0, -127)
-rotation_degrees = Vector3(0, 180, 0)
-
-[node name="Puppe" parent="Gegner3" instance=ExtResource("4")]
-
+[node name="Ritter" parent="Gegner1" instance=ExtResource("4")]

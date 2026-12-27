@@ -6,16 +6,41 @@ const WALL_START := -34.0
 
 var player: Player
 var wall_done := false
+var knight_ok := false
 
 
 func _initialize() -> void:
 	_run.call_deferred()
 
 
+## Der Ritter im Hof besiegt eine stehende Figur, danach steht sie am Hof-Rücksetzpunkt und er schläft wieder.
+func _check_knight(main: Node3D) -> void:
+	var knight: MeleeEnemy = main.get_node("Ebene1/Gegner1/Ritter")
+	var deaths := [0]
+	player.died.connect(func() -> void: deaths[0] += 1)
+	var hof: Node3D = main.get_node("Ebene1/Hof")
+	player.respawn(hof.global_transform)
+	for i in 10:
+		await physics_frame
+	player.respawn(Transform3D(Basis.IDENTITY, knight.global_position + Vector3.BACK * 6.0))
+	for i in 60 * 40:
+		await physics_frame
+		if deaths[0] > 0:
+			break
+	for i in 5:
+		await physics_frame
+	var back := player.global_position.distance_to(hof.global_position) < 2.0
+	var passed: bool = deaths[0] == 1 and back and player.is_alive() and knight.state == MeleeEnemy.State.SLEEP
+	print("%s Ritter kämpft im Hof, Neustart am Hof" % ("ok" if passed else "FEHLER"))
+	knight_ok = passed
+	main.restart()
+
+
 func _run() -> void:
 	var main: Node3D = load("res://levels/burg/burg.tscn").instantiate()
 	root.add_child(main)
 	player = main.player
+	await _check_knight(main)
 	for spawn: Node in get_nodes_in_group("enemy_spawns"):
 		spawn.queue_free()  # hier geht es nur um den Weg
 	var reached := [false]
@@ -52,7 +77,7 @@ func _run() -> void:
 			await _tap_jump()
 	var passed: bool = reached[0] and falls[0] == 0
 	print("ok      Bot schafft die Burg ohne Sturz" if passed else "FEHLER  Bot: Ziel %s, Stürze %d, zuletzt %s" % [reached[0], falls[0], player.global_position])
-	quit(0 if passed else 1)
+	quit(0 if passed and knight_ok else 1)
 
 
 func _steer() -> void:

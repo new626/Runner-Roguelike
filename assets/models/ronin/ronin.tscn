@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/ronin/ronin.glb" id="1"]
+[ext_resource type="Script" path="res://enemies/enemy_model.gd" id="2"]
+
+[node name="Ronin" instance=ExtResource("1")]
+script = ExtResource("2")
+rim_color = Color(1, 0.35, 0.65, 1)
+bulk = 1.0

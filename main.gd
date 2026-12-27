@@ -13,6 +13,8 @@ func _ready() -> void:
 	camera_rig.target = player
 	hud.player = player
 	player.hit_landed.connect(_on_hit_landed)
+	player.hurt.connect(func(_damage: int) -> void: camera_rig.shake(0.35))
+	player.died.connect(_respawn)
 	for checkpoint: Checkpoint in get_tree().get_nodes_in_group(&"checkpoints"):
 		checkpoint.reached.connect(func(reached: Checkpoint) -> void: _checkpoint = reached)
 	for transition: LevelTransition in get_tree().get_nodes_in_group(&"transitions"):

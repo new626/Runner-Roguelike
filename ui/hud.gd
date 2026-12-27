@@ -4,7 +4,7 @@ extends CanvasLayer
 const STATE_NAMES := {
 	&"Ground": "Boden", &"Air": "Luft", &"Dash": "Dash",
 	&"Attack": "Angriff", &"LevelTurn": "Ebenenwechsel",
-	&"WallRun": "Wallrun",
+	&"WallRun": "Wallrun", &"Hurt": "Getroffen",
 }
 const COMBO_TIMEOUT := 1.5
 
@@ -15,6 +15,7 @@ var _combo_left := 0.0
 
 @onready var _status: Label = $Status
 @onready var _combo: Label = $Combo
+@onready var _health: ProgressBar = $Health
 @onready var _help: Label = $Help
 @onready var _message: Label = $Message
 
@@ -25,6 +26,7 @@ func _process(delta: float) -> void:
 		_hits = 0
 	_combo.text = "%d Treffer" % _hits if _hits > 0 else ""
 	if player:
+		_health.value = player.health
 		_status.text = "%s   %.1f m/s%s\nKamera: %s" % [
 			STATE_NAMES[player.state.name], player.horizontal_speed(),
 			"   UNVERWUNDBAR" if player.is_invulnerable() else "",

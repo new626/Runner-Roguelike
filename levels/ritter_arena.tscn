@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://main.gd" id="1_vivmo"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="5_cegan"]
+[ext_resource type="Script" path="res://player/player.gd" id="6_82xsv"]
+[ext_resource type="Resource" path="res://player/movement_stats.tres" id="7_getpj"]
+[ext_resource type="Script" path="res://combat/attack_data.gd" id="8_ryguw"]
+[ext_resource type="Resource" path="res://combat/attacks/slash_1.tres" id="9_d13ii"]
+[ext_resource type="Resource" path="res://combat/attacks/slash_2.tres" id="10_1u8w0"]
+[ext_resource type="Resource" path="res://combat/attacks/finisher.tres" id="11_0odxb"]
+[ext_resource type="PackedScene" path="res://camera/camera_rig.tscn" id="12_lswn8"]
+[ext_resource type="Script" path="res://camera/camera_rig.gd" id="13_a6jrf"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="14_xuqvo"]
+[ext_resource type="Script" path="res://ui/hud.gd" id="15_qsp4k"]
+[ext_resource type="Script" path="res://levels/cloister.gd" id="20"]
+[ext_resource type="Script" path="res://levels/checkpoint.gd" id="21"]
+[ext_resource type="PackedScene" path="res://enemies/knight/knight.tscn" id="22"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.035, 0.035, 0.085, 1)
+sky_horizon_color = Color(0.34, 0.27, 0.46, 1)
+sky_curve = 0.22
+ground_bottom_color = Color(0.08, 0.07, 0.13, 1)
+ground_horizon_color = Color(0.34, 0.27, 0.46, 1)
+sun_angle_max = 0.0
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.55, 0.85, 1)
+ambient_light_energy = 0.36
+glow_enabled = true
+glow_intensity = 0.55
+glow_bloom = 0.0
+glow_hdr_threshold = 1.1
+fog_enabled = true
+fog_light_color = Color(0.27, 0.24, 0.4, 1)
+fog_density = 0.013
+fog_sky_affect = 0.0
+
+[node name="RitterArena" type="Node3D"]
+script = ExtResource("1_vivmo")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Mond" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-42, 140, 0)
+light_color = Color(0.86, 0.88, 1, 1)
+light_energy = 1.35
+shadow_enabled = true
+directional_shadow_max_distance = 40.0
+
+[node name="Ebene1" type="Node3D" parent="."]
+script = ExtResource("20")
+
+[node name="Start" type="Area3D" parent="Ebene1"]
+position = Vector3(0, 0, 9.5)
+script = ExtResource("21")
+
+[node name="Ritter" parent="Ebene1" instance=ExtResource("22")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -2)
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=662154271 instance=ExtResource("5_cegan")]
+collision_layer = 2
+collision_mask = 5
+floor_snap_length = 0.3
+script = ExtResource("6_82xsv")
+stats = ExtResource("7_getpj")
+combo = Array[ExtResource("8_ryguw")]([ExtResource("9_d13ii"), ExtResource("10_1u8w0"), ExtResource("11_0odxb")])
+
+[node name="CameraRig" type="Node3D" parent="." unique_id=1936580081 instance=ExtResource("12_lswn8")]
+process_physics_priority = 10
+script = ExtResource("13_a6jrf")
+
+[node name="Hud" type="CanvasLayer" parent="." unique_id=1065835585 instance=ExtResource("14_xuqvo")]
+script = ExtResource("15_qsp4k")
