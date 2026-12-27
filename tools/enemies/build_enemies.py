@@ -5,6 +5,7 @@ python build_enemies.py <AnimationLibrary_Godot_Standard.gltf> <mesh2motion-app>
 import sys
 from pathlib import Path
 
+import bpy  # noqa: F401  (macht mathutils verfügbar)
 from mathutils import Matrix
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
