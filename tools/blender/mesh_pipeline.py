@@ -48,15 +48,18 @@ def parse_args(argv):
                         help="Zielhöhe in Metern, 0 = Größe behalten (Standard: 0)")
     parser.add_argument("--merge", type=float, default=0.00001,
                         help="Punkte verschmelzen, Abstand relativ zur Modellgröße (Standard: 0.00001)")
-    parser.add_argument("--min-part", type=float, default=0.001,
+    parser.add_argument("--min-part", type=float, default=0.01,
                         help="Lose Teile unter diesem Anteil der Modellgröße entfernen, "
-                             "0 = alle behalten (Standard: 0.001)")
+                             "0 = alle behalten (Standard: 0.01)")
+    parser.add_argument("--remesh", type=int, default=300,
+                        help="Unsaubere Meshes mit so vielen Voxeln entlang der längsten Seite "
+                             "neu aufbauen, 0 = aus (Standard: 300)")
     parser.add_argument("--fill-holes", type=int, default=32,
                         help="Löcher mit höchstens so vielen Kanten schließen, 0 = aus (Standard: 32)")
     parser.add_argument("--uv-angle", type=float, default=66.0,
                         help="Winkelgrenze für UV-Inseln in Grad (Standard: 66)")
-    parser.add_argument("--uv-margin", type=float, default=0.004,
-                        help="Abstand zwischen UV-Inseln, Anteil der Textur (Standard: 0.004)")
+    parser.add_argument("--uv-margin", type=float, default=0.002,
+                        help="Abstand zwischen UV-Inseln, Anteil der Textur (Standard: 0.002)")
     return parser.parse_args(argv)
 
 
@@ -155,16 +158,40 @@ def clean(bm, args):
     bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=dist)
     remove_debris(bm, dist * 0.1)
 
-    small = [part for part in loose_parts(bm) if size_of(part) < size * args.min_part]
-    bmesh.ops.delete(bm, geom=[v for part in small for v in part], context="VERTS")
-    if not bm.faces:
-        raise ValueError("Nach dem Aufräumen ist keine Fläche übrig")
-
     if args.fill_holes:
         bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary],
                              sides=args.fill_holes)
     bmesh.ops.triangulate(bm, faces=bm.faces[:])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+
+
+def open_edges(bm):
+    return sum(not e.is_manifold for e in bm.edges)
+
+
+def remesh(obj, resolution):
+    """Geschlossene Hülle neu aufbauen.
+
+    Hunyuan3D liefert innere Wände, also Kanten mit drei und mehr Flächen.
+    Decimate zerreißt solche Meshes und verfehlt die Zielzahl.
+    """
+    modifier = obj.modifiers.new("Remesh", "REMESH")
+    modifier.mode = "VOXEL"
+    modifier.voxel_size = max(obj.dimensions) / resolution
+    bpy.ops.object.modifier_apply(modifier=modifier.name)
+
+
+def remove_small_parts(obj, min_part):
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    limit = size_of(bm.verts) * min_part
+    small = [part for part in loose_parts(bm) if size_of(part) < limit]
+    bmesh.ops.delete(bm, geom=[v for part in small for v in part], context="VERTS")
+    if not bm.faces:
+        raise ValueError("Nach dem Aufräumen ist keine Fläche übrig")
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    bm.to_mesh(obj.data)
+    bm.free()
     return len(small)
 
 
@@ -236,8 +263,12 @@ def finish(obj):
 def process(path, target, args):
     bm = import_joined(path)
     before = sum(len(f.verts) - 2 for f in bm.faces)
-    removed = clean(bm, args)
+    clean(bm, args)
+    dirty = args.remesh and open_edges(bm) > 0
     obj = make_object(bm, path.stem)
+    if dirty:
+        remesh(obj, args.remesh)
+    removed = remove_small_parts(obj, args.min_part)
     decimate(obj, args.tris)
     place(obj, args.height)
     unwrap(obj, args)
@@ -249,11 +280,12 @@ def process(path, target, args):
 
     bm = bmesh.new()
     bm.from_mesh(obj.data)
-    open_edges = sum(not e.is_manifold for e in bm.edges)
+    unclean = open_edges(bm)
     bm.free()
     x, y, z = obj.dimensions
     print(f"[pipeline] OK {path.name} -> {target}: {before} -> {len(obj.data.polygons)} Dreiecke, "
-          f"{removed} lose Teile entfernt, {open_edges} offene/unsaubere Kanten, "
+          f"{removed} lose Teile entfernt, {'Hülle neu aufgebaut, ' if dirty else ''}"
+          f"{unclean} offene/unsaubere Kanten, "
           f"{x:.2f} x {y:.2f} x {z:.2f} m (B x T x H)")
 
 
