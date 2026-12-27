@@ -4,7 +4,7 @@ extends Area3D
 signal reached
 
 @export_multiline var message := "Ende der Teststrecke\nR startet neu"
-## Szene, in die das Ziel führt. Leer = nur die Nachricht.
+## Szene, in die das Ziel führt. Leer = `home_scene` des Levels, sonst nur die Nachricht.
 @export_file("*.tscn") var next_scene := ""
 
 

@@ -68,6 +68,7 @@ var _attack: AttackData
 var _switch_queued := false
 
 @onready var hitbox: ConeHitbox = $Visual/ConeHitbox
+@onready var momentum: Momentum = $Momentum
 @onready var _visual: Node3D = $Visual
 @onready var _shape: CollisionShape3D = $Shape
 @onready var _states: Node = $States
@@ -174,11 +175,16 @@ func move_direction() -> Vector3:
 	return Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, camera_rig.yaw)
 
 
+## Lauftempo samt Schwung.
+func run_speed() -> float:
+	return stats.run_speed * (1.0 + momentum.amount)
+
+
 func steer(acceleration: float, friction: float, delta: float) -> void:
 	var direction := move_direction()
 	var rate := friction if direction.is_zero_approx() else acceleration
 	set_horizontal_velocity(
-			horizontal_velocity().move_toward(direction * stats.run_speed, rate * delta))
+			horizontal_velocity().move_toward(direction * run_speed(), rate * delta))
 	if not direction.is_zero_approx():
 		var target := atan2(-direction.x, -direction.z)
 		facing_yaw = lerp_angle(facing_yaw, target, 1.0 - exp(-stats.turn_speed * delta))
@@ -322,6 +328,7 @@ func wall_jump(along: Vector3) -> void:
 	change_state(&"Air")
 	velocity = along + wall_normal * stats.wall_jump_push + Vector3.UP * stats.jump_velocity
 	wall_jump_lock_left = stats.wall_jump_lock
+	momentum.gain()
 	_can_cut_jump = true
 	jumped.emit(false)
 
@@ -329,6 +336,10 @@ func wall_jump(along: Vector3) -> void:
 ## Ob beim nächsten Schritt mit diesem Tempo noch Boden unter der Figur ist.
 func has_ground_ahead(step: Vector3) -> bool:
 	return not _raycast(step + step.normalized() * 0.3 + Vector3.UP * 0.5, Vector3.DOWN * 1.2).is_empty()
+
+
+func has_ground_below(depth: float) -> bool:
+	return not _raycast(Vector3.UP * 0.2, Vector3.DOWN * (depth + 0.2)).is_empty()
 
 
 func begin_level_turn() -> void:
@@ -417,7 +428,10 @@ func _on_target_hit(target: Node3D) -> void:
 	var push := target.global_position - global_position
 	push.y = 0.0
 	push = push.normalized() * _attack.knockback + Vector3.UP * _attack.knockback_up
+	var was_alive: bool = target.is_alive()
 	target.take_hit(roundi(_attack.damage * damage_factor), push, _attack.hit_stop)
+	if was_alive and not target.is_alive():
+		momentum.gain()
 	_hit_stop_left = _attack.hit_stop
 	_animation.speed_scale = 0.0
 	hit_landed.emit(_attack)

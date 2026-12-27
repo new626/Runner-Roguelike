@@ -60,12 +60,7 @@ func _broken_edge(z: float, direction: float) -> void:
 		rubble.rotation = Vector3(randf_range(-0.1, 0.1), randf_range(-0.25, 0.25), randf_range(-0.12, 0.12))
 	var edge := z - direction * 0.22
 	rune_band(Vector3(-2.75, 0.02, edge), Vector3(2.75, 0.02, edge), Vector3(0, 0, -direction), 0.62)
-	var light := OmniLight3D.new()
-	light.position = Vector3(0, 0.6, z)
-	light.light_color = RUNE_GREEN
-	light.light_energy = 0.9
-	light.omni_range = 4.0
-	add_child(light)
+	light(Vector3(0, 0.6, z), RUNE_GREEN, 0.9, 4.0)
 
 
 func _tower_with_wall_run() -> void:
@@ -86,12 +81,7 @@ func _tower_with_wall_run() -> void:
 		window(Vector2(1.5, 4.4), Vector3(face, 5.0, z), -PI * 0.5, Color(1.0, 0.50, 0.18), 1.2)
 	for z: float in [-45.75, -51.25]:
 		banner(Vector3(face - 0.25, 10.8, z), Vector2(1.5, 5.6), -PI * 0.5)
-	var light := OmniLight3D.new()
-	light.position = Vector3(face - 0.9, 1.0, -48.5)
-	light.light_color = RUNE_GREEN
-	light.light_energy = 1.6
-	light.omni_range = 9.0
-	add_child(light)
+	light(Vector3(face - 0.9, 1.0, -48.5), RUNE_GREEN, 1.6, 9.0)
 
 
 func _bridge(from: float, to: float) -> void:
@@ -126,12 +116,7 @@ func _gate(z: float) -> void:
 	box(Vector3(5.0, 0.3, 0.3), Vector3(0, SLIDE_GAP + 0.15, z - 1.6), iron)
 	blocker(Vector3(5.0, 8.0, 0.3), Vector3(0, SLIDE_GAP + 4.0, z - 1.6))
 	rune_band(Vector3(-2.4, SLIDE_GAP + 0.02, z - 1.43), Vector3(2.4, SLIDE_GAP + 0.02, z - 1.43), Vector3.UP, 0.4)
-	var light := OmniLight3D.new()
-	light.position = Vector3(0, 0.6, z - 1.0)
-	light.light_color = RUNE_GREEN
-	light.light_energy = 1.2
-	light.omni_range = 4.0
-	add_child(light)
+	light(Vector3(0, 0.6, z - 1.0), RUNE_GREEN, 1.2, 4.0)
 	rune_band(Vector3(-6.0, 9.6, z + 0.03), Vector3(6.0, 9.6, z + 0.03), Vector3.UP, 1.1)
 	for side: float in [-1.0, 1.0]:
 		tower(Vector3(side * 9.5, -30, z - 1.5), 3.3, 52, 13)
@@ -164,12 +149,7 @@ func _courtyard(from: float, to: float) -> void:
 			box(Vector3(1.1, 1.1, 1.2), Vector3(x, 9.5, top), stone)
 			top -= 2.1
 	rune_circle(Vector3(0, 0.02, middle), 5.0, Color(1.0, 0.08, 0.55))
-	var light := OmniLight3D.new()
-	light.position = Vector3(0, 1.2, middle)
-	light.light_color = Color(1.0, 0.15, 0.6)
-	light.light_energy = 0.9
-	light.omni_range = 9.0
-	add_child(light)
+	light(Vector3(0, 1.2, middle), Color(1.0, 0.15, 0.6), 0.9, 9.0)
 	_keep(to)
 
 

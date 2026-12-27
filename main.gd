@@ -1,7 +1,7 @@
 extends Node3D
 ## Verdrahtet Figur, Kamera, Ebenen und HUD.
 
-## Dorthin führen Tod und Neustart. Leer = es geht am Checkpoint weiter.
+## Dorthin führen Tod, Neustart und jedes Ziel ohne eigene `next_scene`. Leer = es geht am Checkpoint weiter.
 @export_file("*.tscn") var home_scene := ""
 
 var _checkpoint: Checkpoint
@@ -10,12 +10,16 @@ var _is_leaving := false
 @onready var player: Player = $Player
 @onready var camera_rig: CameraRig = $CameraRig
 @onready var hud: Hud = $Hud
+@onready var _world_bend: WorldBend = get_node_or_null("Weltbiegung")
 
 
 func _ready() -> void:
 	player.camera_rig = camera_rig
 	camera_rig.target = player
 	hud.player = player
+	if _world_bend:
+		_world_bend.target = player
+		hud.world_bend = _world_bend
 	player.hit_landed.connect(_on_hit_landed)
 	player.hurt.connect(func(_damage: int) -> void: camera_rig.shake(0.35))
 	player.weapon_changed.connect(func(weapon: WeaponData) -> void: Progress.choose_weapon(player.weapons.find(weapon)))
@@ -52,6 +56,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		hud.toggle_help()
 	elif event.is_action_pressed(&"toggle_hitbox"):
 		player.hitbox.show_debug = not player.hitbox.show_debug
+	elif event.is_action_pressed(&"toggle_world_bend") and _world_bend:
+		_world_bend.next_mode()
 	elif event.is_action_pressed(&"toggle_camera_cut"):
 		GameSettings.hard_camera_cut = not GameSettings.hard_camera_cut
 		GameSettings.save()
@@ -90,8 +96,9 @@ func _on_goal_reached(goal: Goal) -> void:
 	if _is_leaving:
 		return
 	hud.show_message(goal.message)
-	if goal.next_scene:
-		_leave_to(goal.next_scene, 1.5 if goal.message else 0.0)
+	var next := goal.next_scene if goal.next_scene else home_scene
+	if next:
+		_leave_to(next, 1.5 if goal.message else 0.0)
 
 
 func _leave_to(scene: String, delay := 0.0) -> void:
@@ -102,12 +109,12 @@ func _leave_to(scene: String, delay := 0.0) -> void:
 	get_tree().change_scene_to_file(scene)
 
 
-func _on_transition_entered() -> void:
+func _on_transition_entered(turn_degrees: int) -> void:
 	if camera_rig.is_turning:
 		return
 	# Reihenfolge wichtig: Die Figur merkt sich ihr Tempo vor der Drehung.
 	player.begin_level_turn()
-	camera_rig.turn_around(GameSettings.hard_camera_cut)
+	camera_rig.turn(deg_to_rad(turn_degrees), GameSettings.hard_camera_cut)
 
 
 func _on_hit_landed(attack: AttackData) -> void:

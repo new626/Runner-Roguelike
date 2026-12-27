@@ -10,6 +10,7 @@ const STATE_NAMES := {
 const COMBO_TIMEOUT := 1.5
 
 var player: Player
+var world_bend: WorldBend
 
 var _hits := 0
 var _combo_left := 0.0
@@ -34,11 +35,14 @@ func _process(delta: float) -> void:
 		_health.max_value = player.max_health
 		_health.value = player.health
 		_weapon.text = player.weapon.display_name
-		_status.text = "%s   %.1f m/s%s\nKamera: %s" % [
+		_status.text = "%s   %.1f m/s%s%s\nKamera: %s" % [
 			STATE_NAMES[player.state.name], player.horizontal_speed(),
+			"   Schwung +%d %%" % roundi(player.momentum.amount * 100.0) if player.momentum.amount >= 0.005 else "",
 			"   UNVERWUNDBAR" if player.is_invulnerable() else "",
 			"harter Schnitt" if GameSettings.hard_camera_cut else "weiche Drehung",
 		]
+		if world_bend:
+			_status.text += "\nF4  Welt gebogen: " + world_bend.mode_name()
 
 
 func add_hit() -> void:

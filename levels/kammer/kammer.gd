@@ -28,7 +28,7 @@ func _ready() -> void:
 	column(12.0, 12.0, 0.6, Vector3(0, -0.6, 0), stone)
 	blocker(Vector3(24, 1, 24), Vector3(0, -0.5, 0))
 	rune_circle(Vector3(0, 0.03, 0), 4.0, CYAN)
-	_light(self, Vector3(0, 3.2, 3.0), CYAN.lerp(Color.WHITE, 0.4), 1.6, 8.0)
+	light(Vector3(0, 3.2, 3.0), CYAN.lerp(Color.WHITE, 0.4), 1.6, 8.0)
 	for k in 8:
 		var side := BurgParts.new()
 		side.rotation.y = k * TAU / 8.0
@@ -89,7 +89,7 @@ func _gate(side: BurgParts) -> void:
 	side.blocker(Vector3(GATE.x + 2.0, 6.0, 0.5), Vector3(0, 3.0, z - HALL - 3.5))
 	# Grün heißt auch hier: Da geht es weiter.
 	side.rune_band(Vector3(-1.8, 0.02, z - 0.2), Vector3(1.8, 0.02, z - 0.2), Vector3.FORWARD, 0.6)
-	_light(side, Vector3(0, 1.0, z - 1.0), RUNE_GREEN, 1.0, 4.5)
+	side.light(Vector3(0, 1.0, z - 1.0), RUNE_GREEN, 1.0, 4.5)
 	# Die Burg als Schattenriss vor dem Nachthimmel.
 	for t: Array in [[-9, -60, 3.0, 12, 12], [8, -72, 4.0, 15, 14], [-1.5, -120, 5.0, 14, 18], [16, -58, 2.8, 10, 10]]:
 		side.tower(Vector3(t[0], -20, t[1]), t[2], 20 + t[3], t[4])
@@ -124,14 +124,14 @@ func _rune_stone(side: BurgParts, id: StringName) -> void:
 	for i in Progress.RUNES[id].costs.size():
 		pips.append(side.box(Vector3(0.2, 0.2, 0.04), front + Vector3((i - 1) * 0.42, 0.85, 0), null))
 		pips[i].rotation.z = PI * 0.25
-	var light := _light(side, front + Vector3(0, 1.6, 0.9), CYAN, 0.0, 5.0)
+	var lamp := side.light(front + Vector3(0, 1.6, 0.9), CYAN, 0.0, 5.0)
 	var spot := Interactable.new(1.9, 3.3)
 	spot.position = at + Vector3(0, 0, 1.0)
 	side.add_child(spot)
 	var refresh := func() -> void:
 		var level := Progress.levels[id]
 		glyph.material_override = glow(CYAN, 0.45 + level * 0.45)
-		light.light_energy = 0.4 + level * 0.4
+		lamp.light_energy = 0.4 + level * 0.4
 		for i in pips.size():
 			pips[i].material_override = glow(CYAN, 1.7) if i < level else iron
 		spot.set_text(_rune_text(id))
@@ -162,7 +162,7 @@ func _weapon_rack(side: BurgParts) -> void:
 	for y: float in [0.45, 3.1]:
 		side.box(Vector3(5.3, 0.18, 0.34), Vector3(0, y, -RADIUS + 0.95), wood)
 	side.blocker(Vector3(5.3, 3.0, 1.2), Vector3(0, 1.5, -RADIUS + 0.6))
-	_light(side, Vector3(0, 2.6, -RADIUS + 3.0), Color(1.0, 0.72, 0.42), 1.6, 5.0)
+	side.light(Vector3(0, 2.6, -RADIUS + 3.0), Color(1.0, 0.72, 0.42), 1.6, 5.0)
 	_hang_weapons.call_deferred(side)
 
 
@@ -205,13 +205,3 @@ func _tale_stone(side: BurgParts) -> void:
 func _niche(side: BurgParts) -> void:
 	side.box(Vector3(9.0, HEIGHT + 0.6, 1.0), Vector3(0, HEIGHT * 0.5, -RADIUS - 0.5), stone, true)
 	side.arch_frame(Vector2(5.4, 6.8), 0.4, 0.6, Vector3(0, 0, -RADIUS), stone_dark)
-
-
-func _light(parent: Node3D, at: Vector3, color: Color, energy: float, reach: float) -> OmniLight3D:
-	var light := OmniLight3D.new()
-	light.position = at
-	light.light_color = color
-	light.light_energy = energy
-	light.omni_range = reach
-	parent.add_child(light)
-	return light

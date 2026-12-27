@@ -8,6 +8,7 @@ const TURN_RATE := 1.8
 var _direction := Vector3.FORWARD
 var _speed := 0.0
 var _time_left := 0.0
+var _went_under := false
 
 
 func enter() -> void:
@@ -15,7 +16,9 @@ func enter() -> void:
 	_direction = player.facing_direction()
 	# Schon geduckt heißt: unter einer Decke getroffen worden, also nur weiterkriechen.
 	_time_left = 0.0 if player.is_low else player.stats.slide_duration
-	_speed = 0.0 if player.is_low else maxf(player.horizontal_speed(), player.stats.slide_speed)
+	_speed = 0.0 if player.is_low else maxf(
+			player.horizontal_speed(), player.stats.slide_speed * (1.0 + player.momentum.amount))
+	_went_under = false
 	player.crouch()
 
 
@@ -34,10 +37,14 @@ func tick(delta: float) -> void:
 		_direction = _direction.move_toward(input.normalized(), TURN_RATE * delta).normalized()
 	player.face(_direction)
 	player.set_horizontal_velocity(_direction * _speed)
+	if _went_under and player.can_stand():
+		_went_under = false
+		player.momentum.gain()
 
 	if not player.is_on_floor():
 		player.change_state(&"Air")
 	elif not player.can_stand():
+		_went_under = true
 		return
 	elif player.try_dash() or player.try_jump() or player.try_attack():
 		return

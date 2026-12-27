@@ -4,6 +4,7 @@ extends Node3D
 
 const RUNE_GREEN := Color(0.06, 1.0, 0.22)  # wenig Blau: Cyan gehört nur der Heldin
 const STEP := 0.12
+const BEND_STEP := 4.0
 
 var stone := _stone(Color(0.40, 0.385, 0.40), Vector2(1.5, 0.72), 0.35, true)
 var stone_light := _stone(Color(0.62, 0.60, 0.62), Vector2(1.9, 0.9), 0.15, true)
@@ -18,6 +19,9 @@ var cloth := _stone(Color(0.55, 0.07, 0.12), Vector2(9.0, 9.0), 0.0)
 func box(size: Vector3, at: Vector3, material: Material, solid := false) -> MeshInstance3D:
 	var mesh := BoxMesh.new()
 	mesh.size = size
+	# Genug Punkte, damit lange Teile sich mit der Welt biegen können.
+	mesh.subdivide_width = int(size.x / BEND_STEP)
+	mesh.subdivide_depth = int(size.z / BEND_STEP)
 	var instance := _add(mesh, at, material)
 	if solid:
 		blocker(size, at)
@@ -138,7 +142,7 @@ func tower(at: Vector3, radius: float, height: float, roof: float, windows := tr
 		for side in 4:
 			if randf() < 0.55:
 				var turn := side * PI * 0.5 + (0.0 if level % 2 else PI * 0.25)
-				var out := Vector3(sin(turn), 0, cos(turn)) * radius * 0.97
+				var out := Vector3(sin(turn), 0, cos(turn)) * radius * 1.02
 				window(Vector2(radius * 0.22, radius * 0.62), at + out + Vector3(0, height * (0.9 - level * 0.13) - radius, 0), turn, Color(1.0, 0.55, 0.20), 1.25)
 
 
@@ -158,12 +162,18 @@ func torch(at: Vector3, lit := true) -> void:
 		var flame := column(layer[0], 0.0, layer[1], at, glow(layer[2], layer[3]), 6)
 		flame.rotation = Vector3(randf_range(-0.12, 0.12), 0, randf_range(-0.12, 0.12))
 	if lit:
-		var light := OmniLight3D.new()
-		light.position = at + Vector3(0, 0.4, 0)
-		light.light_color = Color(1.0, 0.62, 0.28)
-		light.light_energy = 3.0
-		light.omni_range = 9.0
-		add_child(light)
+		light(at + Vector3(0, 0.4, 0), Color(1.0, 0.62, 0.28), 3.0, 9.0)
+
+
+func light(at: Vector3, color: Color, energy: float, reach: float) -> OmniLight3D:
+	var lamp := OmniLight3D.new()
+	lamp.position = at
+	lamp.light_color = color
+	lamp.light_energy = energy
+	lamp.omni_range = reach
+	lamp.add_to_group(&"bend_lights")
+	add_child(lamp)
+	return lamp
 
 
 ## Runenband: eine Linie mit Lücken und eingeritzten Zeichen. along zeigt in Laufrichtung, up in Schriftrichtung.
@@ -219,11 +229,10 @@ func _stroke(tool: SurfaceTool, a: Vector3, b: Vector3, out: Vector3, width: flo
 		tool.add_vertex(v)
 
 
-func glow(color: Color, energy: float) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material.albedo_color = Color(color.r * energy, color.g * energy, color.b * energy)
+func glow(color: Color, energy: float) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://shaders/glow.gdshader")
+	material.set_shader_parameter("color", Color(color.r * energy, color.g * energy, color.b * energy))
 	return material
 
 
@@ -232,6 +241,8 @@ func _add(mesh: Mesh, at: Vector3, material: Material) -> MeshInstance3D:
 	instance.mesh = mesh
 	instance.material_override = material
 	instance.position = at
+	instance.extra_cull_margin = 60.0 # gebogen ist es woanders zu sehen als an seinem Platz
+	instance.visibility_range_end = 420.0 # andere Ebenen sollen nicht im Halo-Himmel hängen
 	add_child(instance)
 	return instance
 

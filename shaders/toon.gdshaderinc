@@ -1,4 +1,5 @@
 // Gemeinsamer Anime-Look: zwei Lichtstufen, gefärbter Schatten, Rim Light, Leuchten.
+#include "world_bend.gdshaderinc"
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, hint_default_white;
 uniform sampler2D glow_tex : source_color, filter_linear_mipmap, hint_default_black;
 uniform vec4 albedo : source_color = vec4(1.0);
@@ -12,9 +13,12 @@ uniform vec3 rim_color : source_color = vec3(0.45, 0.75, 1.0);
 uniform float rim = 0.5;
 
 varying vec3 forward;
+varying vec3 flat_at;
 
 void vertex() {
 	forward = (MODELVIEW_MATRIX * vec4(0.0, 0.0, -1.0, 0.0)).xyz;
+	flat_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	bend_vertex(VERTEX, NORMAL, MODEL_MATRIX, IN_SHADOW_PASS);
 }
 
 void fragment() {
@@ -40,7 +44,7 @@ void light() {
 	float lit = smoothstep(threshold - softness, threshold + softness, half_lambert);
 	vec3 c = LIGHT_COLOR / PI;
 	if (LIGHT_IS_DIRECTIONAL) {
-		DIFFUSE_LIGHT += c * mix(shade, vec3(1.0), lit * mix(1.0, smoothstep(0.3, 0.6, ATTENUATION), cast_shadow));
+		DIFFUSE_LIGHT += c * mix(shade, vec3(1.0), lit * mix(1.0, smoothstep(0.3, 0.6, bend_shadow(ATTENUATION, flat_at)), cast_shadow));
 	} else {
 		DIFFUSE_LIGHT += c * lit * ATTENUATION;
 	}

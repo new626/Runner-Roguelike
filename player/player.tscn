@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://player/states/dash_state.gd" id="11_s7qer"]
 [ext_resource type="Script" path="res://player/states/attack_state.gd" id="12_g4c7l"]
 [ext_resource type="Script" path="res://player/states/level_turn_state.gd" id="13_knn7v"]
+[ext_resource type="Script" path="res://player/momentum.gd" id="19_momentum"]
 [ext_resource type="Script" path="res://player/states/slide_state.gd" id="18_slide"]
 [ext_resource type="Script" path="res://player/states/wall_run_state.gd" id="17_wall"]
 [ext_resource type="Script" path="res://player/states/hurt_state.gd" id="18_hurt"]
@@ -310,6 +311,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, 0)
 visible = false
 material_override = SubResource("StandardMaterial3D_55jnj")
 cast_shadow = 0
+
+[node name="Momentum" type="Node" parent="."]
+script = ExtResource("19_momentum")
 
 [node name="States" type="Node" parent="." unique_id=1848554696]
 

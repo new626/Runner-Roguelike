@@ -43,6 +43,15 @@ extends Resource
 ## Tempo unter einer Decke, wenn der Schwung aufgebraucht ist.
 @export var crawl_speed := 6.0
 
+@export_group("Schwung")
+## Tempo-Zuwachs je gelungenem Move, 0.04 heißt 4 %.
+@export var momentum_step := 0.04
+@export var momentum_max := 0.25
+## So viele Sekunden bleibt der Schwung ohne neuen Move voll erhalten.
+@export var momentum_hold := 2.5
+## Danach verlorener Anteil je Sekunde.
+@export var momentum_fade := 0.06
+
 @export_group("Dash")
 @export var dash_speed := 26.0
 @export var dash_duration := 0.18
