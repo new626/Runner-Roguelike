@@ -212,6 +212,9 @@ func _test_wall_run() -> void:
 			if player.state.name == &"WallRun":
 				break
 		_check("Wallrun %s startet" % side, player.state.name == &"WallRun" and player.wall_side == case[2])
+		var hero: HeroModel = player.get_node("Visual/Model/Hero")
+		await physics_frame
+		_check("Wallrun %s hat eine Bewegung" % side, hero.player.current_animation.begins_with("wall_run"))
 		var start := player.global_position
 		Input.action_release("jump")
 		await _ticks(30)
