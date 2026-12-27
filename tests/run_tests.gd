@@ -28,10 +28,22 @@ func _run() -> void:
 	await _test_combo()
 	await _test_attack_cancel()
 	await _test_whole_course()
+	await _test_enemy_models()
 	main.queue_free()
 	await process_frame
 	print("%d Fehler" % failures if failures else "Alle Tests bestanden")
 	quit(1 if failures else 0)
+
+
+func _test_enemy_models() -> void:
+	for figure: String in ["ronin", "shogun"]:
+		var model: EnemyModel = load("res://assets/models/%s/%s.tscn" % [figure, figure]).instantiate()
+		root.add_child(model)
+		await process_frame
+		_check("%s hat Klingenknochen" % figure, model.skeleton.find_bone("Blade_1") >= 0)
+		for clip: String in ["idle", "walk", "run", "jump_attack", "hit", "death"]:
+			_check("%s kann %s" % [figure, clip], model.player.has_animation(clip))
+		model.queue_free()
 
 
 func _test_run() -> void:
