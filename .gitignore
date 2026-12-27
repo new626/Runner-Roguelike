@@ -1,0 +1,7 @@
+.godot/
+/android/
+/build/
+/export/
+*.translation
+*.blend1
+__pycache__/

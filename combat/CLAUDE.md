@@ -1,0 +1,8 @@
+# Kampf
+
+- Fokus Nahkampf. Kombos haben drei bis vier Angriffe und sind durch Ausweichen oder Sprung abbrechbar.
+- Hitbox: Kegel in Laufrichtung (`Area3D`), aktiviert über Animation-Keyframes.
+- Parry mit Konter.
+- Weicher Lock-on richtet die Figur bei Gegnern nur leicht aus.
+- Treffer: Hit-Stop 50 bis 80 ms, Rückstoß, Screen Shake.
+- Fähigkeiten sind Resource-Dateien. Zauber (Runen) sind optional.
