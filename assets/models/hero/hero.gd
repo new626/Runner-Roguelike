@@ -1,0 +1,142 @@
+class_name HeroModel
+extends Node3D
+## Aussehen und Eigenleben der Figur: Toon-Material, Haar- und Stoffphysik, Blinzeln.
+## Bewegungen: `play("run")`. Die Namen stehen in tools/hero/build_hero.py (CLIPS).
+
+const TOON := preload("res://shaders/toon.gdshader")
+const TOON_BLEND := preload("res://shaders/toon_blend.gdshader")
+const OUTLINE := preload("res://shaders/outline.gdshader")
+const SKIN_SHADE := Color(0.88, 0.58, 0.62)
+## Werte je Material, die vom Standard im Shader abweichen.
+const LOOK := {
+	"face": {"shade": SKIN_SHADE, "normal_flatten": 0.75, "threshold": 0.36, "rim": 0.15, "cast_shadow": 0.0},
+	"skin": {"shade": SKIN_SHADE, "rim": 0.25},
+	"mouth": {"shade": SKIN_SHADE, "rim": 0.0},
+	"iris": {"shade": Color(0.85, 0.85, 0.95), "normal_flatten": 1.0, "rim": 0.0, "cast_shadow": 0.0},
+	"eyewhite": {"shade": Color(0.75, 0.75, 0.88), "normal_flatten": 1.0, "rim": 0.0, "cast_shadow": 0.0},
+	"highlight": {"rim": 0.0}, "brow": {"rim": 0.0}, "lash": {"rim": 0.0}, "eyeline": {"rim": 0.0},
+	"hair": {"shade": Color(0.55, 0.58, 0.86), "threshold": 0.45, "rim": 0.7},
+	"blade": {"glow": 3.0},
+}
+
+@onready var player: AnimationPlayer = find_children("*", "AnimationPlayer", true, false)[0]
+@onready var skeleton: Skeleton3D = find_children("*", "Skeleton3D", true, false)[0]
+@onready var katana: Node3D = find_children("Katana*", "MeshInstance3D", true, false)[0]
+@onready var _face: MeshInstance3D = find_children("Face*", "MeshInstance3D", true, false)[0]
+
+var _outline := ShaderMaterial.new()
+var _blink := 2.0
+
+
+func _ready() -> void:
+	_outline.shader = OUTLINE
+	var cache := {}
+	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.mesh.get_surface_count():
+			var source: BaseMaterial3D = mesh.mesh.surface_get_material(i)
+			if not cache.has(source):
+				cache[source] = _toon(source)
+			mesh.set_surface_override_material(i, cache[source])
+	_add_springs()
+	expression("brow_angry", 0.45)
+
+
+func play(animation: StringName, blend := 0.12, speed := 1.0) -> void:
+	player.play(animation, blend, speed)
+
+
+## Wie play(), beginnt aber immer von vorn (oder bei `from` Sekunden).
+func restart(animation: StringName, blend := 0.12, speed := 1.0, from := 0.0) -> void:
+	player.stop(true)
+	player.play(animation, blend, speed)
+	player.seek(from, true)
+
+
+## Eingefrorene Kopien der jetzigen Haltung, z. B. als Nachbilder beim Dash.
+func make_ghosts(material: Material) -> Array[MeshInstance3D]:
+	var ghosts: Array[MeshInstance3D] = []
+	for mesh: MeshInstance3D in skeleton.find_children("*", "MeshInstance3D", false, false):
+		var ghost := MeshInstance3D.new()
+		ghost.mesh = mesh.bake_mesh_from_current_skeleton_pose()
+		ghost.material_override = material
+		ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		ghosts.append(ghost)
+	return ghosts
+
+
+## Formen: angry, joy, surprised, brow_angry, blink, mouth_angry, mouth_open
+func expression(shape: StringName, amount: float) -> void:
+	_face.set("blend_shapes/" + shape, amount)
+
+
+func _process(delta: float) -> void:
+	_blink -= delta
+	if _blink < -0.16:
+		_blink = randf_range(1.8, 4.5)
+	expression("blink", clampf(1.0 - absf(_blink + 0.08) / 0.08, 0.0, 1.0))
+
+
+func _toon(source: BaseMaterial3D) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	var blend := source.transparency in [BaseMaterial3D.TRANSPARENCY_ALPHA, BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS]
+	mat.shader = TOON_BLEND if blend else TOON
+	mat.set_shader_parameter("albedo_tex", source.albedo_texture)
+	mat.set_shader_parameter("albedo", source.albedo_color)
+	if source.emission_enabled:
+		mat.set_shader_parameter("glow_tex", source.emission_texture)
+	var look: Dictionary = LOOK.get(source.resource_name, {})
+	for key: String in look:
+		mat.set_shader_parameter(key, look[key])
+	if blend:
+		mat.render_priority = {"eyeline": 1, "lash": 2, "brow": 3, "highlight": 4}.get(source.resource_name, 0)
+	else:
+		mat.next_pass = _outline
+	return mat
+
+
+func _add_springs() -> void:
+	var sim := SpringBoneSimulator3D.new()
+	skeleton.add_child(sim)
+	for side in ["L", "R"]:
+		_collider(sim, "J_Bip_%s_UpperLeg" % side, Vector3(0, -0.19, 0), 0.085, 0.44)
+		_collider(sim, "J_Bip_%s_LowerLeg" % side, Vector3(0, -0.2, 0), 0.07, 0.44)
+	_collider(sim, "J_Bip_C_Chest", Vector3(0, 0.02, 0.01), 0.14, 0.46)
+	_collider(sim, "J_Bip_C_Head", Vector3(0, 0.1, 0), 0.1, 0.22)
+	for bone in skeleton.get_bone_count():
+		var bone_name := skeleton.get_bone_name(bone)
+		var parent := skeleton.get_bone_parent(bone)
+		var parent_name := skeleton.get_bone_name(parent) if parent >= 0 else ""
+		if bone_name.begins_with("HairJoint") and not parent_name.begins_with("HairJoint"):
+			_spring(sim, bone, 0.02, 1.8, 0.5, 0.3)
+		elif bone_name.begins_with("Scarf") and bone_name.ends_with("_0"):
+			_spring(sim, bone, 0.02, 0.35, 0.45, 2.2)
+		elif bone_name.begins_with("Coat") and bone_name.ends_with("_0"):
+			_spring(sim, bone, 0.035, 0.9, 0.5, 2.6)
+
+
+func _spring(sim: SpringBoneSimulator3D, bone: int, radius: float, stiffness: float, drag: float, gravity: float) -> void:
+	var end := bone
+	while skeleton.get_bone_children(end).size() > 0:
+		end = skeleton.get_bone_children(end)[0]
+	if end == bone:
+		return
+	var i := sim.setting_count
+	sim.setting_count = i + 1
+	sim.set_root_bone(i, bone)
+	sim.set_end_bone(i, end)
+	sim.set_extend_end_bone(i, true)
+	sim.set_end_bone_length(i, 0.08)
+	sim.set_radius(i, radius)
+	sim.set_stiffness(i, stiffness)
+	sim.set_drag(i, drag)
+	sim.set_gravity(i, gravity)
+	sim.set_enable_all_child_collisions(i, true)
+
+
+func _collider(sim: SpringBoneSimulator3D, bone: String, offset: Vector3, radius: float, height: float) -> void:
+	var shape := SpringBoneCollisionCapsule3D.new()
+	sim.add_child(shape)
+	shape.bone_name = bone
+	shape.position_offset = offset
+	shape.radius = radius
+	shape.height = height

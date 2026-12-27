@@ -3,6 +3,7 @@ extends CharacterBody3D
 ## Spielfigur. Hält gemeinsame Werte und Hilfsfunktionen, die eigentliche
 ## Logik liegt in den Zuständen unter "States".
 
+signal attack_started(attack: AttackData)
 signal hit_landed(attack: AttackData)
 signal jumped(is_double: bool)
 signal landed(fall_speed: float)
@@ -84,6 +85,10 @@ func free_state() -> StringName:
 
 func is_invulnerable() -> bool:
 	return invulnerable_left > 0.0
+
+
+func is_hit_stopped() -> bool:
+	return _hit_stop_left > 0.0
 
 
 func respawn(at: Transform3D) -> void:
@@ -209,6 +214,7 @@ func play_attack(attack: AttackData) -> void:
 	hitbox.configure(attack.reach, attack.cone_angle)
 	_animation.stop()
 	_animation.play(attack.animation)
+	attack_started.emit(attack)
 
 
 func stop_attack_animation() -> void:

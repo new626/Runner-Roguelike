@@ -1,65 +1,55 @@
 class_name PlayerVisual
 extends Node3D
-## Bewegungsgefühl ohne Animationen: Neigung, Stauchung, Salto, Dash-Spur.
-## Wirkt nur auf den Knoten "Model". Für eine echte Figur dessen Inhalt
-## ersetzen und motion_strength senken.
+## Zeigt den Zustand der Figur: wählt die Bewegung, neigt den Körper in Kurven,
+## schaltet Klingenspur, Staub und Dash-Nachbilder.
 
-const GHOST_INTERVAL := 0.035
-const GHOST_FADE := 0.22
-const FLIP_TIME := 0.38
+const GHOST_INTERVAL := 0.045
+const GHOST_FADE := 0.25
+## Schlag -> Bewegung, Einstieg in Sekunden und Tempo. So liegt der schnellste
+## Moment der Klinge im Trefferfenster der Angriffs-Animation.
+const ATTACKS := {
+	&"slash_1": [&"attack_1", 0.0, 1.6],
+	&"slash_2": [&"attack_2", 0.0, 1.7],
+	&"finisher": [&"attack_3", 0.2, 1.7],
+}
+## Tempo in m/s, bei dem der Sprint-Clip ohne Rutschen läuft.
+const SPRINT_SPEED := 8.5
+const JOG_SPEED := 4.0
 
-@export_range(0.0, 1.0) var motion_strength := 1.0
-@export var lean_forward_degrees := 13.0
-@export var lean_side_degrees := 16.0
-@export var ghost_mesh: Mesh
-@export var ghost_material: StandardMaterial3D
+@export var lean_side_degrees := 9.0
+@export var ghost_material: ShaderMaterial
 
 var _player: Player
-var _squash := 0.0
-var _squash_speed := 0.0
-var _lean := Vector2.ZERO
-var _stride := 0.0
-var _flip_left := 0.0
+var _lean := 0.0
 var _ghost_left := 0.0
 var _last_velocity := Vector3.ZERO
+## Solange die laufende Einzelbewegung (Absprung, Landung) Vorrang hat.
+var _one_shot_left := 0.0
 
+@onready var _hero: HeroModel = $Model/Hero
 @onready var _model: Node3D = $Model
 @onready var _dust: GPUParticles3D = $Dust
+@onready var _trail: BladeTrail = $BladeTrail
 
 
 func _ready() -> void:
 	_player = owner
 	_player.jumped.connect(_on_jumped)
 	_player.landed.connect(_on_landed)
+	_player.attack_started.connect(_on_attack_started)
+	_trail.blade = _hero.katana
 
 
 func _physics_process(delta: float) -> void:
-	var dashing := _player.state.name == &"Dash"
-	_update_lean(dashing, delta)
+	_hero.player.speed_scale = 0.0 if _player.is_hit_stopped() else 1.0
+	if _player.is_hit_stopped():
+		return
+	_one_shot_left -= delta
+	_update_lean(delta)
+	_update_animation()
+	_trail.emitting = _player.state.name in [&"Attack", &"Dash"]
 
-	# Gedämpfte Feder: positiv = gestreckt, negativ = gestaucht.
-	_squash_speed += (-_squash * 420.0 - _squash_speed * 24.0) * delta
-	_squash += _squash_speed * delta
-	var stretch := _squash + (0.12 if dashing else 0.0)
-	var height := clampf(1.0 + stretch * motion_strength, 0.55, 1.4)
-
-	var bob := 0.0
-	if _player.is_on_floor():
-		_stride += _player.horizontal_speed() * delta * 1.15
-		bob = absf(sin(_stride)) * 0.12 * minf(_player.horizontal_speed() / 8.0, 1.0)
-
-	_flip_left = maxf(_flip_left - delta, 0.0)
-	var progress := 1.0 - _flip_left / FLIP_TIME
-	var flip := -TAU * smoothstep(0.0, 1.0, progress) if _flip_left > 0.0 else 0.0
-
-	var tilt := Basis.from_euler(Vector3(_lean.x + flip, 0.0, _lean.y) * motion_strength)
-	var turned := tilt * Basis.from_scale(Vector3(1.0 / sqrt(height), height, 1.0 / sqrt(height)))
-	# Beim Salto um die Körpermitte drehen, sonst um die Füße.
-	var pivot := Vector3.UP * (0.9 if _flip_left > 0.0 else 0.0)
-	_model.transform = Transform3D(
-			turned, pivot - turned * pivot + Vector3.UP * bob * motion_strength)
-
-	if dashing:
+	if _player.state.name == &"Dash":
 		_ghost_left -= delta
 		if _ghost_left <= 0.0:
 			_ghost_left = GHOST_INTERVAL
@@ -68,42 +58,69 @@ func _physics_process(delta: float) -> void:
 		_ghost_left = 0.0
 
 
-func _update_lean(dashing: bool, delta: float) -> void:
+func _update_animation() -> void:
+	match _player.state.name:
+		&"Ground":
+			var speed := _player.horizontal_speed()
+			if speed > 6.0:
+				_hero.play(&"sprint", 0.12, speed / SPRINT_SPEED)
+			elif speed > 0.5:
+				_hero.play(&"jog", 0.15, clampf(speed / JOG_SPEED, 0.5, 1.6))
+			elif _one_shot_left <= 0.0:
+				_hero.play(&"idle", 0.25)
+		&"Air":
+			if _one_shot_left <= 0.0:
+				_hero.play(&"fall" if _player.velocity.y < -9.0 else &"air", 0.2)
+		&"Dash":
+			_hero.play(&"dash", 0.05, 1.4)
+		&"LevelTurn":
+			_hero.play(&"fall", 0.2)
+
+
+func _update_lean(delta: float) -> void:
 	var to_local := Basis(Vector3.UP, -_player.facing_yaw)
-	var speed := to_local * _player.horizontal_velocity()
-	var acceleration := to_local * (_player.horizontal_velocity() - _last_velocity) / delta
-	_last_velocity = _player.horizontal_velocity()
-	var goal := Vector2(
-			clampf(speed.z / _player.stats.run_speed, -1.0, 1.0) * deg_to_rad(lean_forward_degrees),
-			clampf(-acceleration.x / 60.0, -1.0, 1.0) * deg_to_rad(lean_side_degrees))
-	if dashing:
-		goal = Vector2(-deg_to_rad(32.0), 0.0)
-	_lean = _lean.lerp(goal, 1.0 - exp(-14.0 * delta))
+	var velocity := _player.horizontal_velocity()
+	var acceleration := to_local * (velocity - _last_velocity) / delta
+	_last_velocity = velocity
+	var goal := clampf(-acceleration.x / 60.0, -1.0, 1.0) * deg_to_rad(lean_side_degrees)
+	_lean = lerpf(_lean, goal, 1.0 - exp(-10.0 * delta))
+	_model.rotation.z = _lean
+
+
+func _one_shot(animation: StringName, time: float, blend: float, speed: float) -> void:
+	_one_shot_left = time
+	_hero.restart(animation, blend, speed)
 
 
 func _on_jumped(is_double: bool) -> void:
-	_squash_speed = 5.0
 	if is_double:
-		_flip_left = FLIP_TIME
+		_one_shot(&"double_jump", 0.5, 0.06, 2.2)
 		_dust.restart()
+	else:
+		_one_shot(&"jump", 0.2, 0.06, 1.4)
 
 
 func _on_landed(fall_speed: float) -> void:
-	_flip_left = 0.0
-	_squash_speed = -clampf(fall_speed * 0.45, 2.0, 10.0)
+	_one_shot_left = 0.0
 	if fall_speed > 8.0:
 		_dust.restart()
+	if _player.horizontal_speed() < 0.5:
+		_one_shot(&"land", 0.35, 0.05, 1.5)
+
+
+func _on_attack_started(attack: AttackData) -> void:
+	var clip: Array = ATTACKS[attack.animation]
+	_one_shot_left = 0.0
+	_hero.restart(clip[0], 0.05, clip[2], clip[1])
 
 
 func _spawn_ghost() -> void:
-	var ghost := MeshInstance3D.new()
-	var material: StandardMaterial3D = ghost_material.duplicate()
-	ghost.mesh = ghost_mesh
-	ghost.material_override = material
-	ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_player.add_sibling(ghost)
-	ghost.global_transform = _model.global_transform.translated_local(Vector3.UP * 0.9)
-	ghost.reset_physics_interpolation()
-	var tween := ghost.create_tween()
-	tween.tween_property(material, "albedo_color:a", 0.0, GHOST_FADE)
-	tween.tween_callback(ghost.queue_free)
+	var material: ShaderMaterial = ghost_material.duplicate()
+	material.set_shader_parameter("strength", 1.0)
+	for ghost in _hero.make_ghosts(material):
+		_player.add_sibling(ghost)
+		ghost.global_transform = _hero.skeleton.global_transform
+		ghost.reset_physics_interpolation()
+		var tween := ghost.create_tween()
+		tween.tween_property(material, "shader_parameter/strength", 0.0, GHOST_FADE)
+		tween.tween_callback(ghost.queue_free)
