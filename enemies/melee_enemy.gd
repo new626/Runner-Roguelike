@@ -1,6 +1,6 @@
 class_name MeleeEnemy
 extends CharacterBody3D
-## Nahkämpfer: schläft, erwacht, verfolgt die Figur, kündigt Angriffe an, wankt und stirbt.
+## Gegner: schläft oder steht Wache, erwacht, verfolgt die Figur, kündigt Angriffe an, wankt und stirbt.
 ## Blick ist -Z. Beim Neustart der Figur steht er wieder am Anfang.
 
 signal died
@@ -12,8 +12,6 @@ const FRICTION := 24.0
 ## Der Vorstoß ist sofort auf Tempo und steht sofort, sonst stimmt der Warnfächer nicht.
 const LUNGE_GRIP := 400.0
 const FLASH_TIME := 0.10
-## So lange vor dem Schlag dreht er sich nicht mehr mit. Dann lohnt das Ausweichen.
-const AIM_LOCK := 0.15
 const AIM_TURN := 2.0
 ## Pause zwischen dem Treffer und dem nächsten Ausholen einer Folge.
 const COMBO_GAP := 0.1
@@ -32,6 +30,7 @@ var _time := 0.0
 var _pause := 0.0
 var _windup := 0.0
 var _combo_left := 0
+var _shot := false
 var _hit_stop := 0.0
 var _flash := 0.0
 var _poise_damage := 0.0
@@ -53,7 +52,7 @@ func _ready() -> void:
 
 
 func is_alive() -> bool:
-	return health > 0 and state not in [State.SLEEP, State.RISE]
+	return health > 0 and not _is_buried()
 
 
 func reset() -> void:
@@ -111,7 +110,7 @@ func _physics_process(delta: float) -> void:
 	match state:
 		State.SLEEP:
 			if _to_player().length() < stats.wake_distance and absf(_player.global_position.y - global_position.y) < 3.0:
-				_enter(State.RISE)
+				_enter(State.RISE if stats.buried else State.CHASE)
 			return
 		State.RISE:
 			if _time * stats.rise_speed >= _model.player.get_animation(&"rise").length:
@@ -142,8 +141,8 @@ func _enter(next: State) -> void:
 	_hitbox.active = false
 	_trail.emitting = false
 	_warning.hide()
-	_model.visible = next != State.SLEEP
-	_shape.set_deferred("disabled", next in [State.SLEEP, State.RISE])
+	_model.visible = next != State.SLEEP or not stats.buried
+	_shape.set_deferred("disabled", _is_buried())
 	# Tot steht er der Figur nicht im Weg, braucht aber weiter den Boden.
 	set_collision_layer_value(3, next != State.DEAD)
 	set_collision_mask_value(2, next != State.DEAD)
@@ -156,13 +155,17 @@ func _enter(next: State) -> void:
 	match next:
 		State.SLEEP:
 			_bar.hide()
-			_model.restart(&"rise", 0.0)
-			_model.player.pause()
+			_model.restart(&"rise" if stats.buried else &"idle", 0.0)
+			if stats.buried:
+				_model.player.pause()
+			else:
+				_model.player.seek(randf() * 1.5) # Wachen atmen nicht im Gleichtakt
 		State.RISE:
 			_model.restart(&"rise", 0.0, stats.rise_speed)
 		State.CHASE:
 			_pause = randf_range(stats.pause_min, stats.pause_max)
 		State.WINDUP:
+			_shot = false
 			_model.restart(_attack.clip, 0.15, 1.0, _attack.clip_start)
 			_hitbox.configure(_attack.reach, _attack.cone_angle)
 			_warning.begin(_reach_with_lunge(), _attack.cone_angle)
@@ -188,7 +191,7 @@ func _chase(delta: float) -> void:
 			_enter(State.WINDUP)
 			return
 	var speed := stats.run_speed if distance > stats.run_distance else stats.walk_speed
-	if distance < 1.6:
+	if distance < stats.keep_distance:
 		speed = 0.0
 	_slide(_facing() * speed, delta)
 	if horizontal_speed() < 0.4:
@@ -211,8 +214,10 @@ func _choose_attack() -> bool:
 
 func _wind_up(delta: float) -> void:
 	var done := _time / _windup
-	if _time < _windup - AIM_LOCK:
-		_turn_to(_aim(), delta * AIM_TURN)
+	if _time < _windup - stats.aim_lock:
+		_turn_to(_to_player(), delta * AIM_TURN)
+	else:
+		_warning.lock()
 	_slide(Vector3.ZERO, delta)
 	_warning.set_fill(minf(done, 1.0))
 	_model.set_boost(1.0 + 1.6 * done)
@@ -223,8 +228,14 @@ func _wind_up(delta: float) -> void:
 
 func _strike(delta: float) -> void:
 	var clip := _attack.hold_at + _time
-	_hitbox.active = clip >= _attack.active_from and clip <= _attack.active_to
-	_trail.emitting = clip <= _attack.active_to + 0.05
+	if _attack.projectile:
+		if clip >= _attack.active_from and not _shot:
+			_shot = true
+			_warning.hide()
+			Arrow.shoot(_attack, self, _model.blade.global_position, _player)
+	else:
+		_hitbox.active = clip >= _attack.active_from and clip <= _attack.active_to
+		_trail.emitting = clip <= _attack.active_to + 0.05
 	_slide(_facing() * _attack.lunge_speed if clip <= _attack.active_to else Vector3.ZERO, delta, LUNGE_GRIP)
 	if clip > _attack.active_to or _attack.lunge_speed > 0.0: # sonst wandert der Fächer mit
 		_warning.hide()
@@ -238,11 +249,8 @@ func _strike(delta: float) -> void:
 		_enter(State.CHASE)
 
 
-## Richtung dorthin, wo die Figur beim Schlag sein wird, wenn sie so weiterläuft.
-func _aim() -> Vector3:
-	var lead := _windup - _time + _attack.active_from - _attack.hold_at
-	var run := Vector3(_player.velocity.x, 0.0, _player.velocity.z).limit_length(_player.stats.run_speed)
-	return _to_player() + run * lead
+func _is_buried() -> bool:
+	return stats.buried and state in [State.SLEEP, State.RISE]
 
 
 ## In der Ankündigung bleibt die Ausholbewegung an ihrem höchsten Punkt stehen.

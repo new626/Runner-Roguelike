@@ -26,7 +26,13 @@ func begin(reach: float, cone_angle: float) -> void:
 	fan.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	mesh = fan
 	set_fill(0.0)
+	_material.set_shader_parameter("locked", 0.0)
 	show()
+
+
+## Die Richtung steht fest: Der Fächer leuchtet auf.
+func lock() -> void:
+	_material.set_shader_parameter("locked", 1.0)
 
 
 func set_fill(amount: float) -> void:

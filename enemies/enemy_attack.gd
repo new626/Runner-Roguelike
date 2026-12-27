@@ -22,3 +22,5 @@ extends Resource
 @export var max_distance := 2.6
 ## Tempo nach vorn vom Ende der Ankündigung bis zum Ende des Treffers.
 @export var lunge_speed := 0.0
+## Fernkampf: fliegt bei active_from los, reach und cone_angle zeigen dann nur die Schussbahn.
+@export var projectile: PackedScene

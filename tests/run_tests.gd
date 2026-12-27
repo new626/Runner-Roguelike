@@ -41,12 +41,13 @@ func _run() -> void:
 	await process_frame
 	await preload("res://tests/knight_test.gd").new().run(self)
 	await preload("res://tests/skeleton_test.gd").new().run(self)
+	await preload("res://tests/archer_test.gd").new().run(self)
 	print("%d Fehler" % failures if failures else "Alle Tests bestanden")
 	quit(1 if failures else 0)
 
 
 func _test_enemy_models() -> void:
-	for figure: String in ["ronin", "shogun", "knight", "skeleton"]:
+	for figure: String in ["ronin", "shogun", "knight", "skeleton", "archer"]:
 		var model: EnemyModel = load("res://assets/models/%s/%s.tscn" % [figure, figure]).instantiate()
 		root.add_child(model)
 		await process_frame

@@ -7,3 +7,5 @@
 - Solange ein Gegner wach ist, liegt er in der Gruppe `fighting`; danach richtet sich die Kamera.
 - Ausprobieren: `levels/ritter_arena.tscn` starten.
 - Schwache Gegner für Gruppen: Vorbild `skeleton/`, ein bis zwei Treffer, `draws_camera = false`. Mit einem Kind `BoneCollapse` im Modell zerfallen sie beim Tod.
+- `aim_lock` (EnemyStats): so lange vor dem Schlag steht die Richtung fest und der Fächer leuchtet auf. Unter 0,25 s kann man nicht mehr sinnvoll ausweichen.
+- Fernkampf: `EnemyAttack.projectile`, Vorbild `archer/`. Pfeile liegen auf Ebene 4 "Geschosse" und fliegen nach einem Hieb der Figur zurück. Höchstens 24 m weit schießen, dahinter biegt sich das Bild.

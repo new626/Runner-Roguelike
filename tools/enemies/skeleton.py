@@ -26,16 +26,17 @@ def long_bone(kit, a, b, r, bone, mat="bone", n=8):
 
 
 def skeleton(kit, rig, body, J):
-    _trunk(kit, rig, J)
-    _skull(kit, J[HEAD])
+    trunk(kit, rig, J)
+    skull(kit, J[HEAD])
+    _hood(kit, J[HEAD])
     for side, sx in SIDES:
-        _arm(kit, J, side, sx)
-        _leg(kit, J, side, sx)
+        arm(kit, J, side, sx)
+        leg(kit, J, side, sx)
     _pauldron(kit, J)
     _sword(kit, rig, J[B("R", "Hand")] + V((0.086, 0, -0.032)))
 
 
-def _trunk(kit, rig, J):
+def trunk(kit, rig, J):
     head, neck, chest, hips = J[HEAD], J[B("C", "Neck")], J[CHEST], J[HIPS]
     waist, top = J[B("C", "Spine")].z, neck.z - 0.02
     low = waist + 0.105
@@ -94,11 +95,11 @@ def _trunk(kit, rig, J):
         kit.cloth(pts, [w * 0.9, w, w * 1.05, w], (1, 0, 0), "cloth", names, root=HIPS, rag=rag, cols=10)
 
 
-def _skull(kit, head):
+def skull(kit, head):
     c = V((0, 0.004, head.z))
     # Hirnschale
-    kit.loft([(head.z + 0.055, 0, -0.030, 0.040, 0.045), (head.z + 0.085, 0, -0.022, 0.066, 0.078), (head.z + 0.130, 0, -0.014, 0.080, 0.098),
-              (head.z + 0.175, 0, -0.012, 0.079, 0.099), (head.z + 0.215, 0, -0.016, 0.060, 0.076), (head.z + 0.236, 0, -0.020, 0.020, 0.028)],
+    kit.loft([(head.z + 0.055, 0, -0.030, 0.040, 0.045), (head.z + 0.085, 0, -0.022, 0.066, 0.078), (head.z + 0.130, 0, -0.012, 0.085, 0.100),
+              (head.z + 0.175, 0, -0.006, 0.084, 0.103), (head.z + 0.215, 0, -0.012, 0.064, 0.082), (head.z + 0.236, 0, -0.018, 0.022, 0.030)],
              "bone", HEAD, n=20, power=2.0, sub=3, shade=(0.6, 1.0))
 
     def relief(u, v):
@@ -109,7 +110,12 @@ def _skull(kit, head):
         d -= 0.018 * bump(a, v, 46, 0.18, 14, 0.13)  # hohle Wangen
         d -= 0.016 * bump(a, v, 0, 0.40, 7, 0.09)
         return d + 0.010 * bump(a, v, 0, 0.10, 26, 0.12)
-    face = mask_surface(c + V((0, 0.004, 0.118)), 0.078, 0.092, 0.165, relief)
+    mask = mask_surface(c + V((0, 0.004, 0.118)), 0.078, 0.092, 0.165, relief)
+
+    def face(u, v):  # Stirn und Schläfen laufen in die Hirnschale
+        p = mask(u, v)
+        k = 1 - 0.9 * max(0, v - 0.74) ** 1.5 - 0.10 * max(0, (abs(u) - 60) / 28) ** 2
+        return V((p.x * k, c.y + (p.y - c.y) * k, p.z))
     kit.grid(face, steps(-88, 88, 36), steps(0, 1, 18), "bone", HEAD, solid=0.006, shade=(0.5, 1.0))
     for sx in (-1, 1):
         kit.patch(face, [(sx * u, v) for u, v in ((13, 0.62), (17, 0.70), (30, 0.72), (41, 0.65), (39, 0.53), (26, 0.48), (15, 0.53))], "suit", HEAD, rise=0.004)
@@ -127,7 +133,11 @@ def _skull(kit, head):
                                                     (0.036, 0.074, -0.010), (0.060, 0.012, 0.010), (0.066, -0.005, 0.070))], 24)
     kit.tube(jaw, 0.0125, "bone", HEAD, n=6, flat=1.5, shade=(0.5, 0.9))
     kit.tube([c + V((0, 0.05, 0.022)), c + V((0, 0.0, 0.05)), c + V((0, -0.02, 0.10))], [0.020, 0.030, 0.030], "ember", HEAD, n=6)
-    # Zerrissene Kapuze
+
+
+def _hood(kit, head):
+    """Zerrissene Kapuze."""
+    c = V((0, 0.004, head.z))
     hood = around(c + V((0, -0.022, -0.055)), c + V((0, -0.052, 0.275)), (0, 1, 0), 0.128, 0.112, 180,
                   flare=((0, 1.22), (0.22, 0.98), (0.5, 1.0), (0.72, 0.92), (0.88, 0.62), (0.97, 0.26), (1, 0.05)))
     rags = [(-1 + k / 8, (0.06, -0.10, 0.02, -0.16)[k % 4]) for k in range(17) if abs(-1 + k / 8) > 0.36]
@@ -136,7 +146,7 @@ def _skull(kit, head):
     kit.broken(hood, lo, [(-1, 1), (1, 1)], "cloth", HEAD, solid=0.008, trim="hem", trim_r=0.0045, nu=48, nv=14, shade=(0.5, 1.0))
 
 
-def _arm(kit, J, side, sx):
+def arm(kit, J, side, sx):
     a, e, h = J[B(side, "UpperArm")], J[B(side, "LowerArm")], J[B(side, "Hand")]
     d, low = (e - a).normalized(), B(side, "LowerArm")
     long_bone(kit, a - d * 0.012, e - d * 0.008, 0.0155, B(side, "UpperArm"))
@@ -155,7 +165,7 @@ def _arm(kit, J, side, sx):
             long_bone(kit, p, q, 0.0062 - 0.0008 * k, B(side, f"{f}{k + 1}"), n=5)
 
 
-def _leg(kit, J, side, sx):
+def leg(kit, J, side, sx):
     hip, knee, foot, toe = (J[B(side, n)] for n in ("UpperLeg", "LowerLeg", "Foot", "ToeBase"))
     low = B(side, "LowerLeg")
     kit.tube([hip + V((-sx * 0.030, 0, 0.022)), hip, hip + V((sx * 0.020, 0, -0.018))], [0.026, 0.020, 0.022], "old", B(side, "UpperLeg"), n=7)

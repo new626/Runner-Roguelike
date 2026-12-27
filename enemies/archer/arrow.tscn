@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/archer/arrow.gd" id="1"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="2"]
+[ext_resource type="Shader" path="res://shaders/glow.gdshader" id="3"]
+[ext_resource type="Shader" path="res://shaders/outline.gdshader" id="4"]
+
+[sub_resource type="ShaderMaterial" id="line"]
+shader = ExtResource("4")
+
+[sub_resource type="ShaderMaterial" id="wood"]
+shader = ExtResource("2")
+next_pass = SubResource("line")
+shader_parameter/albedo = Color(0.61, 0.55, 0.42, 1)
+
+[sub_resource type="ShaderMaterial" id="ember"]
+shader = ExtResource("3")
+shader_parameter/color = Color(1, 0.36, 0.06, 1)
+
+[sub_resource type="ShaderMaterial" id="cyan"]
+shader = ExtResource("3")
+shader_parameter/color = Color(0.1, 0.75, 1, 1)
+
+[sub_resource type="SphereShape3D" id="ball"]
+radius = 0.4
+
+[sub_resource type="CylinderMesh" id="shaft"]
+material = SubResource("wood")
+top_radius = 0.014
+bottom_radius = 0.014
+height = 0.8
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="tip"]
+top_radius = 0.0
+bottom_radius = 0.04
+height = 0.16
+radial_segments = 4
+rings = 1
+
+[sub_resource type="CylinderMesh" id="tail"]
+top_radius = 0.03
+bottom_radius = 0.0
+height = 1.5
+radial_segments = 6
+rings = 1
+
+[node name="Arrow" type="CharacterBody3D"]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("1")
+return_glow = SubResource("cyan")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+shape = SubResource("ball")
+
+[node name="Schaft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0.4)
+mesh = SubResource("shaft")
+
+[node name="Spitze" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.06)
+material_override = SubResource("ember")
+mesh = SubResource("tip")
+
+[node name="Schweif" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 1.4)
+material_override = SubResource("ember")
+cast_shadow = 0
+mesh = SubResource("tail")

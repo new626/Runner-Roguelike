@@ -61,5 +61,5 @@ turn_speed = 7.0
 pause_min = 0.2
 pause_max = 0.6
 combo_max = 3
-combo_windup = 0.5
+combo_windup = 0.6
 attacks = Array[ExtResource("2")]([SubResource("slam"), SubResource("sweep"), SubResource("lunge")])

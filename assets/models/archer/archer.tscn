@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/archer/archer.glb" id="1"]
+[ext_resource type="Script" path="res://enemies/enemy_model.gd" id="2"]
+[ext_resource type="Script" path="res://enemies/bone_collapse.gd" id="3"]
+[ext_resource type="Script" path="res://enemies/archer/bow_string.gd" id="4"]
+
+[node name="Archer" instance=ExtResource("1")]
+script = ExtResource("2")
+rim_color = Color(0.62, 0.68, 1, 1)
+rim = 2.2
+brush = 0.06
+pulse = 0.25
+blade_length = 0.7
+
+[node name="BoneCollapse" type="Node" parent="."]
+script = ExtResource("3")
+
+[node name="BowString" type="Node" parent="."]
+script = ExtResource("4")

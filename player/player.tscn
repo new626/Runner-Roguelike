@@ -301,7 +301,7 @@ draw_pass_1 = SubResource("SphereMesh_ge24q")
 [node name="ConeHitbox" type="Area3D" parent="Visual" unique_id=2116799759]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 collision_layer = 0
-collision_mask = 4
+collision_mask = 12
 script = ExtResource("8_65viv")
 
 [node name="Shape" type="CollisionShape3D" parent="Visual/ConeHitbox" unique_id=1027878519]

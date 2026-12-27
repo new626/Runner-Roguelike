@@ -549,6 +549,7 @@ toggle_world_bend={
 3d_physics/layer_1="Welt"
 3d_physics/layer_2="Spieler"
 3d_physics/layer_3="Gegner"
+3d_physics/layer_4="Geschosse"
 
 [physics]
 

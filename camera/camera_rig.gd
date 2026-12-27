@@ -104,8 +104,8 @@ func _follow_fight(delta: float) -> void:
 			zoom = fight_zoom
 			var away := angle_difference(yaw, atan2(-offset.x, -offset.z))
 			var side := -1.0 if away < 0.0 else 1.0
-			# Ganz nah springt die Richtung zu stark, dann bleibt der Blick stehen.
-			step = 0.0 if nearest < 1.2 else away - side * clampf(
+			# Ganz nah springt die Richtung zu stark, dann bleibt der Blick stehen, außer er verdeckt die Figur.
+			step = 0.0 if nearest < 1.2 and absf(away) < PI * 0.5 else away - side * clampf(
 					absf(away), deg_to_rad(fight_min_degrees), deg_to_rad(fight_max_degrees))
 	_zoom = lerpf(_zoom, zoom, 1.0 - exp(-3.0 * delta))
 	var limit := deg_to_rad(fight_turn_degrees) * delta
