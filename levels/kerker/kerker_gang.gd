@@ -1,7 +1,7 @@
 class_name KerkerGang
 extends BurgParts
-## Gang im Kerker, läuft nach -Z. Am Ende ein Schacht, der nach links oder rechts
-## in den nächsten Gang abbiegt, oder das Ziel.
+## Gang im Kerker, läuft nach -Z. Am Ende ein Schacht, der nach links, nach rechts
+## oder zurück (unter dem Gang hindurch) in den nächsten führt, oder das Ziel.
 
 const WIDTH := 7.0
 const HEIGHT := 8.0
@@ -11,7 +11,7 @@ const SHAFT_WIDTH := 14.0
 const SHAFT_DEPTH := 13.0
 
 @export var length := 30.0
-@export_enum("Ziel:0", "Links:90", "Rechts:-90") var turn_degrees := 0
+@export_enum("Ziel:0", "Links:90", "Rechts:-90", "Zurück:180") var turn_degrees := 0
 
 
 func _ready() -> void:
@@ -24,13 +24,15 @@ func _ready() -> void:
 
 ## Eingang des nächsten Gangs.
 func exit_transform() -> Transform3D:
+	if turn_degrees == 180:
+		return Transform3D(Basis(Vector3.UP, PI), Vector3(0, -DROP, -length))
 	return Transform3D(Basis(Vector3.UP, deg_to_rad(turn_degrees)),
 			Vector3(_side() * SHAFT_WIDTH * 0.5, -DROP, -length - SHAFT_DEPTH * 0.5))
 
 
-## -1 links, 1 rechts.
+## -1 links, 1 rechts, 0 zurück.
 func _side() -> float:
-	return -signf(turn_degrees)
+	return 0.0 if turn_degrees == 180 else -signf(turn_degrees)
 
 
 func _corridor() -> void:
@@ -54,32 +56,32 @@ func _shaft() -> void:
 	box(Vector3(SHAFT_WIDTH, 1, SHAFT_DEPTH), Vector3(0, -DROP - 0.5, middle), stone, true)
 	box(Vector3(SHAFT_WIDTH + 2, 1, SHAFT_DEPTH + 2), Vector3(0, HEIGHT + 0.5, middle), stone_dark, true)
 	box(Vector3(SHAFT_WIDTH, tall, 1), Vector3(0, high, -length - SHAFT_DEPTH - 0.5), stone, true)
-	box(Vector3(1, tall, SHAFT_DEPTH), Vector3(-side * (SHAFT_WIDTH + 1) * 0.5, high, middle), stone, true)
+	for edge: float in [-1.0, 1.0]:
+		var x := edge * (SHAFT_WIDTH + 1) * 0.5
+		if edge == side:
+			_exit_wall(Vector3(x, -DROP, middle), SHAFT_DEPTH, PI * 0.5)
+		else:
+			box(Vector3(1, tall, SHAFT_DEPTH), Vector3(x, high, middle), stone, true)
 	# Unter und neben dem Gang, aus dem man kommt.
-	box(Vector3(SHAFT_WIDTH, DROP - 1, 1), Vector3(0, -DROP * 0.5 - 0.5, -length + 0.5), stone, true)
+	if turn_degrees == 180:
+		_exit_wall(Vector3(0, -DROP, -length + 0.5), SHAFT_WIDTH, 0.0)
+	else:
+		box(Vector3(SHAFT_WIDTH, DROP - 1, 1), Vector3(0, -DROP * 0.5 - 0.5, -length + 0.5), stone, true)
 	var beside := (SHAFT_WIDTH - WIDTH) * 0.5
 	for edge: float in [-1.0, 1.0]:
 		box(Vector3(beside, HEIGHT + 1, 1), Vector3(edge * (WIDTH + beside) * 0.5, HEIGHT * 0.5 - 0.5, -length + 0.5), stone, true)
-	# Wand mit Öffnung zum nächsten Gang.
-	var x := side * (SHAFT_WIDTH + 1) * 0.5
-	box(Vector3(1, DROP, SHAFT_DEPTH), Vector3(x, 0, middle), stone, true)
-	var pier := (SHAFT_DEPTH - WIDTH) * 0.5
-	for edge: float in [-1.0, 1.0]:
-		box(Vector3(1, HEIGHT, pier), Vector3(x, -DROP + HEIGHT * 0.5, middle + edge * (WIDTH + pier) * 0.5), stone, true)
-	arch_frame(Vector2(WIDTH - 0.6, HEIGHT - 0.6), 0.5, 0.6, Vector3(x - side * 0.7, -DROP, middle), stone_dark, PI * 0.5)
-
 	rune_band(Vector3(-3.2, 0.02, -length + 0.25), Vector3(3.2, 0.02, -length + 0.25), Vector3.BACK, 0.62)
 	for k in 3:
-		_chevron(Vector3(side * (k - 1) * 2.2, 3.2, -length - SHAFT_DEPTH + 0.06), side)
+		_chevron(Vector3((k - 1) * 2.2, 3.2, -length - SHAFT_DEPTH + 0.06), Vector2(side, 0.0 if side else -1.0).angle())
 	light(Vector3(0, 3.2, -length - SHAFT_DEPTH + 1.5), RUNE_GREEN, 1.4, 10.0)
 	light(Vector3(side * 4.0, -DROP + 4.0, middle), RUNE_GREEN, 1.4, 12.0)
 
 	var transition := LevelTransition.new()
 	transition.turn_degrees = turn_degrees
-	_area(transition, Vector3(SHAFT_WIDTH, 4, SHAFT_DEPTH), Vector3(0, -3, middle))
+	trigger(transition, Vector3(SHAFT_WIDTH, 4, SHAFT_DEPTH), Vector3(0, -3, middle))
 	var landing := Checkpoint.new()
 	landing.rotation.y = deg_to_rad(turn_degrees)
-	_area(landing, Vector3(SHAFT_WIDTH, DROP - 4, SHAFT_WIDTH), Vector3(0, -DROP + 0.05, middle), DROP * 0.5 - 2)
+	trigger(landing, Vector3(SHAFT_WIDTH, DROP - 4, SHAFT_WIDTH), Vector3(0, -DROP + 0.05, middle), DROP * 0.5 - 2)
 
 
 func _end() -> void:
@@ -88,23 +90,25 @@ func _end() -> void:
 	slab(arch(3.4, 5.4), 0.1, Vector3(0, 0, -length + 0.08), glow(Color(0.02, 0.32, 0.10), 1.0))
 	var goal := Goal.new()
 	goal.message = "Der Kerker liegt hinter dir"
-	_area(goal, Vector3(WIDTH, 4, 2), Vector3(0, 2, -length + 1))
+	trigger(goal, Vector3(WIDTH, 4, 2), Vector3(0, 2, -length + 1))
 
 
-## Leuchtender Winkel an der Rückwand. Zeigt, wohin der Schacht abbiegt.
-func _chevron(at: Vector3, side: float) -> void:
+## Wand mit Öffnung zum nächsten Gang. at liegt unten in der Mitte.
+func _exit_wall(at: Vector3, wide: float, turn: float) -> void:
+	var basis_y := Basis(Vector3.UP, turn)
+	var pier := (wide - WIDTH) * 0.5
+	var top := DROP - 1 if turn_degrees == 180 else DROP + HEIGHT
+	for part: Array in [[Vector3(wide, top - HEIGHT, 1), Vector3(0, (top + HEIGHT) * 0.5, 0)],
+			[Vector3(pier, HEIGHT, 1), Vector3((WIDTH + pier) * 0.5, HEIGHT * 0.5, 0)],
+			[Vector3(pier, HEIGHT, 1), Vector3(-(WIDTH + pier) * 0.5, HEIGHT * 0.5, 0)]]:
+		var size: Vector3 = part[0]
+		# Nur Vierteldrehungen, deshalb reicht es, die Maße zu tauschen.
+		box(Vector3(size.z, size.y, size.x) if turn else size, at + basis_y * part[1], stone, true)
+	arch_frame(Vector2(WIDTH - 0.6, HEIGHT - 0.6), 0.5, 1.4, at, stone_dark, turn)
+
+
+## Leuchtender Winkel an der Rückwand. Zeigt, wohin der Schacht führt.
+func _chevron(at: Vector3, angle: float) -> void:
 	for half: float in [-1.0, 1.0]:
-		var bar := box(Vector3(1.7, 0.28, 0.08), at + Vector3(0, half * 0.55, 0), glow(RUNE_GREEN, 1.7))
-		bar.rotation.z = -side * half * PI * 0.25
-
-
-func _area(area: Area3D, size: Vector3, at: Vector3, lift := 0.0) -> void:
-	area.collision_layer = 0
-	area.collision_mask = 2
-	area.position = at
-	var shape := CollisionShape3D.new()
-	shape.shape = BoxShape3D.new()
-	shape.shape.size = size
-	shape.position.y = lift
-	area.add_child(shape)
-	add_child(area)
+		var bar := box(Vector3(1.7, 0.28, 0.08), at + Vector3(0, half * 0.55, 0).rotated(Vector3.BACK, angle), glow(RUNE_GREEN, 1.7))
+		bar.rotation.z = angle - half * PI * 0.25

@@ -29,7 +29,7 @@ Lies nur den Ordner zu deinem Thema. Seine `CLAUDE.md` lädt von selbst, sobald 
 - Erst mit Grep suchen, dann nur die passende Stelle lesen. Ein Skript hat eine Aufgabe und bleibt unter etwa 300 Zeilen.
 - Nicht lesen: `.godot/`, `*.import`, `*.uid`, `*.glb` und große `.tscn` am Stück.
 - Tests: `godot --headless --fixed-fps 60 --path . --script tests/run_tests.gd 2>&1 | tail -n 40`. Auch Ausgaben von Blender und Exporten so kürzen.
-- Burg-Durchlauf: `tests/run_burg_test.gd`, Kerker mit 90°-Schächten: `tests/run_kerker_test.gd`, gleicher Aufruf. `-- schwung` am Ende prüft die Burg mit vollem Tempo.
+- Burg-Durchlauf: `tests/run_burg_test.gd`, Kerker mit 90°-Schächten: `tests/run_kerker_test.gd`, Dachstrecke: `tests/run_daecher_test.gd` (Zusätze `oben`, `schwung`, `hart`), gleicher Aufruf. `-- schwung` am Ende prüft die Burg mit vollem Tempo.
 - `*.import` und `*.uid` werden committet, `.godot/` und `build/` nicht.
 - Regeln zu einem Thema gehören in die `CLAUDE.md` seines Ordners, höchstens 30 Zeilen. Kein Verlauf, keine Aufgabenlisten, nichts, was der Code schon zeigt.
 - Diese Datei bleibt unter 60 Zeilen und bindet nichts mit `@` ein, weil sie in jeder Sitzung geladen wird.

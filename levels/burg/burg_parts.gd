@@ -165,6 +165,19 @@ func torch(at: Vector3, lit := true) -> void:
 		light(at + Vector3(0, 0.4, 0), Color(1.0, 0.62, 0.28), 3.0, 9.0)
 
 
+## Auslöser für die Figur: Checkpoint, Schacht oder Ziel. at ist der Ort des Knotens, lift hebt nur die Form.
+func trigger(area: Area3D, size: Vector3, at: Vector3, lift := 0.0) -> void:
+	area.collision_layer = 0
+	area.collision_mask = 2
+	area.position = at
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	shape.shape.size = size
+	shape.position.y = lift
+	area.add_child(shape)
+	add_child(area)
+
+
 func light(at: Vector3, color: Color, energy: float, reach: float) -> OmniLight3D:
 	var lamp := OmniLight3D.new()
 	lamp.position = at

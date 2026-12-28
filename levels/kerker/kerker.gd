@@ -1,9 +1,10 @@
 extends Node3D
-## Hängt die Gänge der Reihe nach aneinander, jeder beginnt am Ausgang des vorigen.
+## Hängt alle Kinder mit exit_transform() der Reihe nach aneinander, jedes beginnt am Ausgang des vorigen.
 
 
 func _ready() -> void:
 	var next := Transform3D.IDENTITY
-	for gang: KerkerGang in find_children("Gang*", "", false):
-		gang.transform = next
-		next *= gang.exit_transform()
+	for piece: Node3D in get_children():
+		if piece.has_method(&"exit_transform"):
+			piece.transform = next
+			next *= piece.exit_transform()
