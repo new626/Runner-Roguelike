@@ -210,7 +210,7 @@ func _test_scythe() -> void:
 	while player.state.name == &"Attack":
 		await physics_frame
 
-	# Wechsel mitten in der Kombo: erst im Kombo-Fenster, der zweite Schlag ist der des Katanas.
+	# Wechsel mitten in der Kombo: erst im Kombo-Fenster, der zweite Schlag ist der der Karambits.
 	var attacks: Array[StringName] = []
 	var record := func(attack: AttackData) -> void: attacks.append(attack.animation)
 	player.attack_started.connect(record)
@@ -221,10 +221,31 @@ func _test_scythe() -> void:
 		await physics_frame
 	await _tap("attack")
 	player.attack_started.disconnect(record)
-	_check("Kombo läuft mit der neuen Waffe weiter: %s" % [attacks], str(attacks) == str([&"scythe_1", &"slash_2"]))
-	_check("Katana ist wieder in der Hand", hero.weapon == hero.katana and hero.katana.visible)
+	_check("Kombo läuft mit der neuen Waffe weiter: %s" % [attacks], str(attacks) == str([&"scythe_1", &"karambit_2"]))
+	_check("Karambits in beiden Händen", hero.off_hand != null and hero.off_hand.visible and hero.weapon.visible)
 	while player.state.name == &"Attack":
 		await physics_frame
+
+	attacks.clear()
+	await _place(Vector3(0, 0, 4))
+	left.health = left.max_health
+	left.global_position = player.global_position + Vector3(0, 0, -1.6)
+	right.global_position.x = 6.0
+	record = func(attack: AttackData) -> void: attacks.append(attack.animation)
+	player.hit_landed.connect(record)
+	for i in 100:
+		if i % 6 == 0 and attacks.size() < 4:
+			Input.action_press("attack")
+		elif i % 6 == 2:
+			Input.action_release("attack")
+		await physics_frame
+	player.hit_landed.disconnect(record)
+	_check("Vier Karambit-Schläge treffen: %s" % [attacks],
+			str(attacks) == str([&"karambit_1", &"karambit_2", &"karambit_3", &"karambit_4"]))
+	var off_hand := hero.off_hand
+	await _tap("switch_weapon")
+	_check("Katana wieder allein in der Hand", player.weapon.display_name == "Katana"
+			and hero.weapon.visible and hero.off_hand == null and not off_hand.visible)
 	# Aus dem Weg für die nächsten Tests.
 	left.global_position.x = -6.0
 	right.global_position.x = 6.0

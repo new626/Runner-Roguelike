@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://7p426cnoam2o"
-path="res://.godot/imported/scythe_rune_farbe.png-c0aaeffa40726df2d774ac07634334b8.ctex"
+uid="uid://df3r2jt1n026r"
+path="res://.godot/imported/katana_katana_griff_farbe.png-22f89fd0282ef4970e9f49de4dc1f816.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "9a8f7aa3dcb428edbe89631a648b0b48"
+"md5": "75d7ae0840a32a4a0ba9859e1a3ab74c"
 }
 
 [deps]
 
-source_file="res://assets/models/scythe/scythe_rune_farbe.png"
-dest_files=["res://.godot/imported/scythe_rune_farbe.png-c0aaeffa40726df2d774ac07634334b8.ctex"]
+source_file="res://assets/models/katana/katana_katana_griff_farbe.png"
+dest_files=["res://.godot/imported/katana_katana_griff_farbe.png-22f89fd0282ef4970e9f49de4dc1f816.ctex"]
 
 [params]
 

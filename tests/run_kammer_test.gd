@@ -40,10 +40,12 @@ func _run() -> void:
 	Progress.shards = 5
 	await _use(player, Vector3(-7.0, 0, 0))
 	_check("Rune der Klinge gekauft", is_equal_approx(player.damage_factor, 1.15))
-	await _use(player, Vector3(7.6, 0, -1.2))
-	var first := player.weapon
-	await _use(player, Vector3(7.6, 0, 1.2))
-	_check("Beide Waffen lassen sich nehmen", first != player.weapon)
+	var taken: Array[WeaponData] = []
+	for z: float in [-2.4, 0.0, 2.4]:
+		await _use(player, Vector3(7.6, 0, z))
+		if player.weapon not in taken:
+			taken.append(player.weapon)
+	_check("Alle drei Waffen lassen sich nehmen", taken.size() == 3)
 	player.equip(player.weapons[1])
 
 	player.respawn(Transform3D(Basis.IDENTITY, Vector3(0, 0, -6)))

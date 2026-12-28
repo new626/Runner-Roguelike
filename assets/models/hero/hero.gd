@@ -44,6 +44,9 @@ const LOOK := {
 
 ## Die sichtbare Waffe: das Katana aus der Figur oder eine Szene in derselben Hand.
 var weapon: Node3D
+## Dieselbe Waffe gespiegelt in der linken Hand, sonst null.
+var off_hand: Node3D
+var _fist: LeftFist
 var _weapons: Dictionary[PackedScene, Node3D] = {}
 var _outline := ShaderMaterial.new()
 var _blink := 2.0
@@ -63,9 +66,12 @@ func _ready() -> void:
 	expression("angry", glare)
 
 
-## Zeigt eine Waffe in der rechten Hand, null ist das Katana der Figur.
-func show_weapon(scene: PackedScene) -> void:
+## Zeigt eine Waffe in der rechten Hand, null ist das Katana der Figur. pair: eine in jeder Hand.
+func show_weapon(scene: PackedScene, pair := false) -> void:
 	weapon.hide()
+	if off_hand:
+		off_hand.hide()
+		off_hand = null
 	if scene and not _weapons.has(scene):
 		var node: Node3D = scene.instantiate()
 		node.transform = katana.transform
@@ -73,6 +79,12 @@ func show_weapon(scene: PackedScene) -> void:
 		_paint(node)
 		_weapons[scene] = node
 	weapon = _weapons[scene] if scene else katana
+	if not _fist:
+		_fist = LeftFist.new()
+		skeleton.add_child(_fist)
+	_fist.active = pair
+	if pair:
+		off_hand = _fist.hold(weapon)
 	weapon.show()
 
 

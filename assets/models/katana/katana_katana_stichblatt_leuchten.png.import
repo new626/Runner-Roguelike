@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ckqud5dta8fum"
-path="res://.godot/imported/scythe_blade_farbe.png-6a795fee6310eeab46914e6546aff8ee.ctex"
+uid="uid://iq6qs1d32chl"
+path="res://.godot/imported/katana_katana_stichblatt_leuchten.png-73503ca8bc05b27a374f6a9f7443adb0.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "3a9a6c4c041bd8e613a3c40bf1757d47"
+"md5": "56bb21254bc10a5ea9b145a7d01def3a"
 }
 
 [deps]
 
-source_file="res://assets/models/scythe/scythe_blade_farbe.png"
-dest_files=["res://.godot/imported/scythe_blade_farbe.png-6a795fee6310eeab46914e6546aff8ee.ctex"]
+source_file="res://assets/models/katana/katana_katana_stichblatt_leuchten.png"
+dest_files=["res://.godot/imported/katana_katana_stichblatt_leuchten.png-73503ca8bc05b27a374f6a9f7443adb0.ctex"]
 
 [params]
 

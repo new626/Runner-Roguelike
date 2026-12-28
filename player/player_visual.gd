@@ -11,6 +11,10 @@ const ATTACKS := {
 	&"slash_1": [&"attack_1", 0.0, 1.6],
 	&"slash_2": [&"attack_2", 0.0, 1.7],
 	&"finisher": [&"attack_3", 0.2, 1.7],
+	&"karambit_1": [&"karambit_combo", 0.12, 1.6],
+	&"karambit_2": [&"karambit_combo", 0.5, 1.6],
+	&"karambit_3": [&"karambit_combo", 1.08, 1.5],
+	&"karambit_4": [&"karambit_cross", 0.2, 1.4],
 	&"scythe_1": [&"scythe_1", 0.15, 1.3],
 	&"scythe_2": [&"scythe_2", 0.0, 1.2],
 	&"scythe_3": [&"scythe_3", 0.15, 1.2],
@@ -37,6 +41,7 @@ var _one_shot_left := 0.0
 @onready var _model: Node3D = $Model
 @onready var _dust: GPUParticles3D = $Dust
 @onready var _trail: BladeTrail = $BladeTrail
+@onready var _trail_left: BladeTrail = $BladeTrailLeft
 
 
 func _ready() -> void:
@@ -58,6 +63,7 @@ func _physics_process(delta: float) -> void:
 	_update_lean(delta)
 	_update_animation()
 	_trail.emitting = _player.state.name in [&"Attack", &"Dash"]
+	_trail_left.emitting = _trail.emitting
 
 	if _player.state.name == &"Dash":
 		_ghost_left -= delta
@@ -143,8 +149,9 @@ func _on_woke(duration: float) -> void:
 
 
 func _show_weapon(weapon: WeaponData) -> void:
-	_hero.show_weapon(weapon.model)
+	_hero.show_weapon(weapon.model, weapon.pair)
 	_trail.start_new(_hero.weapon, weapon.trail_base, weapon.trail_tip)
+	_trail_left.start_new(_hero.off_hand, weapon.trail_base, weapon.trail_tip)
 	if _player.weapon:  # nicht beim ersten Ausrüsten
 		_hero.spawn_ghost(ghost_material, 1.0, GHOST_FADE)
 

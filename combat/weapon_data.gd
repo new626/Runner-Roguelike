@@ -3,8 +3,10 @@ extends Resource
 ## Eine Waffe der Heldin: Aussehen, Haltung und Kombo. Eine Waffe = eine .tres-Datei.
 
 @export var display_name := ""
-## Szene für die rechte Hand. Leer = das Katana, das schon zur Figur gehört.
+## Szene für die rechte Hand.
 @export var model: PackedScene
+## Eine in jeder Hand.
+@export var pair := false
 @export var idle_clip := &"idle"
 @export var combo: Array[AttackData]
 @export_group("Klingenspur")

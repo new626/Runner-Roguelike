@@ -1,3 +1,3 @@
-# Quellen der Sense
+# Quellen
 
-Eigene Skriptarbeit, keine fremden Quellen: `tools/hero/build_scythe.py`. Ihre Bewegungen stecken in `assets/models/veyra/veyra.glb` (Mesh2Motion, CC0).
+Entwurf: Zeichnung von Tobias (`tools/hero/waffen/entwurf.png`), gehört Tobias. Netz: `tools/hero/build_weapons.py`.

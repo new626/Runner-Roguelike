@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://combat/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://combat/attack_data.gd" id="2"]
+[ext_resource type="Resource" path="res://combat/attacks/karambit_1.tres" id="3"]
+[ext_resource type="Resource" path="res://combat/attacks/karambit_2.tres" id="4"]
+[ext_resource type="Resource" path="res://combat/attacks/karambit_3.tres" id="5"]
+[ext_resource type="Resource" path="res://combat/attacks/karambit_4.tres" id="6"]
+[ext_resource type="PackedScene" path="res://assets/models/karambit/karambit.glb" id="7"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Karambits"
+model = ExtResource("7")
+pair = true
+idle_clip = &"karambit_idle"
+combo = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6")])
+trail_base = Vector3(0.11, -0.03, -0.13)
+trail_tip = Vector3(0.31, -0.03, -0.17)

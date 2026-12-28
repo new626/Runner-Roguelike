@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bp4igo5lwu0hu"
-path="res://.godot/imported/scythe_rune_leuchten.png-7b647a6921c58537d2531ad66ef7201d.ctex"
+uid="uid://5vlss4klrxwq"
+path="res://.godot/imported/katana_katana_klinge_leuchten.png-c1200596cd747624ec5637440adbde03.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "4bf8071116d1e4a0f98ef038e5237913"
+"md5": "16d4f0c3e7967b0fb89f4d698cbab7c9"
 }
 
 [deps]
 
-source_file="res://assets/models/scythe/scythe_rune_leuchten.png"
-dest_files=["res://.godot/imported/scythe_rune_leuchten.png-7b647a6921c58537d2531ad66ef7201d.ctex"]
+source_file="res://assets/models/katana/katana_katana_klinge_leuchten.png"
+dest_files=["res://.godot/imported/katana_katana_klinge_leuchten.png-c1200596cd747624ec5637440adbde03.ctex"]
 
 [params]
 

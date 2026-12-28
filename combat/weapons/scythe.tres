@@ -13,5 +13,5 @@ display_name = "Sense"
 model = ExtResource("6")
 idle_clip = &"scythe_idle"
 combo = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5")])
-trail_base = Vector3(0.1, -0.03, -0.75)
-trail_tip = Vector3(0.75, -0.03, -1.1)
+trail_base = Vector3(0.16, -0.03, -0.95)
+trail_tip = Vector3(0.66, -0.03, -1.05)

@@ -158,10 +158,10 @@ func _rune_text(id: StringName) -> String:
 
 func _weapon_rack(side: BurgParts) -> void:
 	_niche(side)
-	side.box(Vector3(5.0, 2.7, 0.2), Vector3(0, 1.75, -RADIUS + 0.9), stone_dark)
+	side.box(Vector3(7.2, 2.7, 0.2), Vector3(0, 1.75, -RADIUS + 0.9), stone_dark)
 	for y: float in [0.45, 3.1]:
-		side.box(Vector3(5.3, 0.18, 0.34), Vector3(0, y, -RADIUS + 0.95), wood)
-	side.blocker(Vector3(5.3, 3.0, 1.2), Vector3(0, 1.5, -RADIUS + 0.6))
+		side.box(Vector3(7.5, 0.18, 0.34), Vector3(0, y, -RADIUS + 0.95), wood)
+	side.blocker(Vector3(7.5, 3.0, 1.2), Vector3(0, 1.5, -RADIUS + 0.6))
 	side.light(Vector3(0, 2.6, -RADIUS + 3.0), Color(1.0, 0.72, 0.42), 1.6, 5.0)
 	_hang_weapons.call_deferred(side)
 
@@ -172,17 +172,24 @@ func _hang_weapons(side: BurgParts) -> void:
 	var hero: HeroModel = _player.get_node("Visual/Model/Hero")
 	for i in _player.weapons.size():
 		var weapon := _player.weapons[i]
-		hero.show_weapon(weapon.model)
-		var copy: Node3D = hero.weapon.duplicate()
+		hero.show_weapon(weapon.model, weapon.pair)
 		var x := (i - (_player.weapons.size() - 1) * 0.5) * 2.4
-		copy.transform = Transform3D(Basis(Vector3.RIGHT, PI * 0.5).scaled(Vector3.ONE * 1.8), Vector3(x, 1.2, -RADIUS + 1.15))
-		side.add_child(copy)
+		var size := 2.6 if weapon.pair else 1.4
+		_hang(side, hero.weapon, Vector3(size, size, size), Vector3(x, 1.2, -RADIUS + 1.15))
+		if weapon.pair:
+			_hang(side, hero.weapon, Vector3(-size, size, size), Vector3(x, 2.0, -RADIUS + 1.15))
 		var spot := Interactable.new(1.15, 3.9)
 		spot.position = Vector3(x, 0, -RADIUS + 2.2)
 		spot.set_text("%s\nE   In die Hand nehmen" % weapon.display_name)
 		spot.used.connect(_player.equip.bind(weapon))
 		side.add_child(spot)
-	hero.show_weapon(_player.weapon.model)
+	hero.show_weapon(_player.weapon.model, _player.weapon.pair)
+
+
+func _hang(side: BurgParts, weapon: Node3D, size: Vector3, at: Vector3) -> void:
+	var copy: Node3D = weapon.duplicate()
+	copy.transform = Transform3D(Basis(Vector3.RIGHT, PI * 0.5) * Basis.from_scale(size), at)
+	side.add_child(copy)
 
 
 func _tale_stone(side: BurgParts) -> void:
