@@ -26,6 +26,26 @@ fill_to = Vector2(1, 0.5)
 [sub_resource type="StyleBoxTexture" id="selected"]
 texture = SubResource("glow_tex")
 
+[sub_resource type="StyleBoxFlat" id="field"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.02, 0.025, 0.05, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3, 0.35, 0.45, 1)
+
+[sub_resource type="StyleBoxFlat" id="field_focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.2, 0.85, 0.95, 1)
+
 [resource]
 default_font = SubResource("font")
 default_font_size = 30
@@ -42,3 +62,8 @@ Button/styles/hover_pressed = SubResource("empty")
 Button/styles/normal = SubResource("empty")
 Button/styles/pressed = SubResource("empty")
 Label/colors/font_color = Color(0.84, 0.88, 0.95, 1)
+LineEdit/colors/caret_color = Color(0.45, 0.95, 1, 1)
+LineEdit/colors/font_color = Color(1, 1, 1, 1)
+LineEdit/colors/font_placeholder_color = Color(0.6, 0.65, 0.75, 1)
+LineEdit/styles/focus = SubResource("field_focus")
+LineEdit/styles/normal = SubResource("field")

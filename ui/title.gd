@@ -13,6 +13,7 @@ var _is_leaving := false
 @onready var _camera_home := _camera.position
 @onready var _menu: Control = %Menu
 @onready var _settings: SettingsMenu = %Settings
+@onready var _account: Account = get_node(Account.NODE)
 @onready var _dark: ColorRect = %Dark
 @onready var _logo: ShaderMaterial = %Logo.material
 
@@ -23,14 +24,10 @@ func _ready() -> void:
 		GameSettings.apply_window()
 	$Veyra.play(&"idle", 0.0)
 	%Start.pressed.connect(_start)
-	%Options.pressed.connect(func() -> void:
-		_menu.hide()
-		%Logo.hide()
-		_settings.open())
-	_settings.closed.connect(func() -> void:
-		_menu.show()
-		%Logo.show()
-		%Options.grab_focus())
+	_connect_window(%Options, _settings)
+	_connect_window(%Account, %AccountMenu)
+	_account.changed.connect(_show_account)
+	_show_account()
 	%Quit.pressed.connect(get_tree().quit)
 	_play_intro()
 
@@ -45,6 +42,22 @@ func _input(event: InputEvent) -> void:
 	if _intro.is_running() and event.is_pressed() and not event.is_echo():
 		get_viewport().set_input_as_handled()
 		_intro.custom_step(60.0)
+
+
+## `window` ist ein Fenster mit open() und closed, es verdeckt Menü und Logo.
+func _connect_window(button: Button, window: Control) -> void:
+	button.pressed.connect(func() -> void:
+		_menu.hide()
+		%Logo.hide()
+		window.open())
+	window.closed.connect(func() -> void:
+		_menu.show()
+		%Logo.show()
+		button.grab_focus())
+
+
+func _show_account() -> void:
+	%Account.text = "Konto:  %s" % _account.nick if _account.is_signed_in() else "Anmelden"
 
 
 func _play_intro() -> void:

@@ -8,8 +8,10 @@ const RUNES: Dictionary[StringName, Dictionary] = {
 	&"harvest": {"name": "Rune der Ernte", "text": "Besiegte Gegner heilen %d Leben", "step": 4, "costs": [5, 10, 20]},
 }
 
+const DEFAULT_PATH := "user://progress.json"
+
 ## Tests setzen hier eine eigene Datei, damit sie keinen Spielstand anfassen.
-static var path := "user://progress.json"
+static var path := DEFAULT_PATH
 static var shards := 0
 static var levels: Dictionary[StringName, int] = {}
 static var weapon := 0
@@ -20,19 +22,10 @@ static func _static_init() -> void:
 
 
 static func load_file() -> void:
-	shards = 0
-	weapon = 0
-	levels.clear()
 	var saved: Variant = null
 	if FileAccess.file_exists(path):
 		saved = JSON.parse_string(FileAccess.get_file_as_string(path))
-	var data: Dictionary = saved if saved is Dictionary else {}
-	shards = _number(data.get("shards"))
-	weapon = _number(data.get("weapon"))
-	var runes: Variant = data.get("runes")
-	for id in RUNES:
-		var level := _number(runes.get(id)) if runes is Dictionary else 0
-		levels[id] = mini(level, RUNES[id].costs.size())
+	apply(saved if saved is Dictionary else {})
 
 
 static func save() -> void:
@@ -40,7 +33,32 @@ static func save() -> void:
 	if not file:
 		push_warning("Fortschritt nicht gespeichert: %s" % error_string(FileAccess.get_open_error()))
 		return
-	file.store_string(JSON.stringify({"shards": shards, "weapon": weapon, "runes": levels}, "\t"))
+	file.store_string(JSON.stringify(to_data(), "\t"))
+
+
+static func to_data() -> Dictionary:
+	return {"shards": shards, "weapon": weapon, "runes": levels}
+
+
+## Übernimmt einen gelesenen Spielstand. Fehlendes und Ungültiges wird 0.
+static func apply(data: Dictionary) -> void:
+	shards = _number(data.get("shards"))
+	weapon = _number(data.get("weapon"))
+	levels.clear()
+	var runes: Variant = data.get("runes")
+	for id in RUNES:
+		var level := _number(runes.get(id)) if runes is Dictionary else 0
+		levels[id] = mini(level, RUNES[id].costs.size())
+
+
+## Zwei Geräte haben getrennt weitergespielt: Der höhere Wert zählt, damit nichts verloren geht.
+static func merge(data: Dictionary) -> void:
+	var here := {"shards": shards, "weapon": weapon, "levels": levels.duplicate()}
+	apply(data)
+	shards = maxi(shards, here.shards)
+	weapon = here.weapon
+	for id in RUNES:
+		levels[id] = maxi(levels[id], here.levels[id])
 
 
 static func add_shards(count: int) -> void:
