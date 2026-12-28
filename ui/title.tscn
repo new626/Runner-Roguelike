@@ -130,7 +130,7 @@ unique_name_in_owner = true
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 110.0
+offset_left = 66.0
 offset_top = -350.0
 offset_right = 490.0
 offset_bottom = -90.0
@@ -143,21 +143,21 @@ alignment = 2
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 68)
 text = "Spiel starten"
-alignment = 0
+size_flags_horizontal = 0
 script = ExtResource("9")
 
 [node name="Options" type="Button" parent="Bild/Menu"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 68)
 text = "Einstellungen"
-alignment = 0
+size_flags_horizontal = 0
 script = ExtResource("9")
 
 [node name="Quit" type="Button" parent="Bild/Menu"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 68)
 text = "Beenden"
-alignment = 0
+size_flags_horizontal = 0
 script = ExtResource("9")
 
 [node name="Settings" parent="Bild" instance=ExtResource("10")]

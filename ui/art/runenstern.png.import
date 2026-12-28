@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b7u676alrx70d"
-path="res://.godot/imported/leiste.png-c8f856fc810ee9fa32ccec136d247c13.ctex"
+uid="uid://c4cmixcxrq12c"
+path="res://.godot/imported/runenstern.png-90a7492bbe8015462e76ab3a6f585f53.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/art/leiste.png"
-dest_files=["res://.godot/imported/leiste.png-c8f856fc810ee9fa32ccec136d247c13.ctex"]
+source_file="res://ui/art/runenstern.png"
+dest_files=["res://.godot/imported/runenstern.png-90a7492bbe8015462e76ab3a6f585f53.ctex"]
 
 [params]
 
