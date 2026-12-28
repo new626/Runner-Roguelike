@@ -9,6 +9,8 @@ const OUTLINE := preload("res://shaders/outline.gdshader")
 const SKIN_SHADE := Color(0.88, 0.58, 0.62)
 ## So viele Nachbilder können gleichzeitig zu sehen sein.
 const GHOSTS := 8
+## Mitte der Faust in jeder Waffe, wie in tools/hero/build_weapons.py.
+const GRIP := Vector3(0.07, -0.03, 0.0)
 const BLOND_SHADE := Color(0.80, 0.56, 0.46)
 ## Werte je Material, die vom Standard im Shader abweichen.
 const LOOK := {
@@ -47,6 +49,7 @@ var weapon: Node3D
 ## Dieselbe Waffe gespiegelt in der linken Hand, sonst null.
 var off_hand: Node3D
 var _fist: LeftFist
+var _carry: ShoulderCarry
 var _weapons: Dictionary[PackedScene, Node3D] = {}
 var _outline := ShaderMaterial.new()
 var _blink := 2.0
@@ -86,6 +89,20 @@ func show_weapon(scene: PackedScene, pair := false) -> void:
 	if pair:
 		off_hand = _fist.hold(weapon)
 	weapon.show()
+
+
+## Legt die Waffe auf die rechte Schulter: 0 = Haltung der Bewegung, 1 = geschultert.
+func shoulder(amount: float) -> void:
+	if not _carry:
+		if amount == 0.0:
+			return
+		_carry = ShoulderCarry.new()
+		skeleton.add_child(_carry)
+		_carry.setup(katana.transform, GRIP)
+	_carry.active = amount > 0.0
+	_carry.influence = amount
+	if weapon != katana:
+		weapon.transform = katana.transform.interpolate_with(_carry.weapon_pose, amount)
 
 
 ## Toon-Material für alle Meshes darunter.

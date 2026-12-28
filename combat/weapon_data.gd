@@ -7,6 +7,8 @@ extends Resource
 @export var model: PackedScene
 ## Eine in jeder Hand.
 @export var pair := false
+## Liegt außerhalb von Schlägen auf der rechten Schulter.
+@export var shouldered := false
 @export var idle_clip := &"idle"
 @export var combo: Array[AttackData]
 @export_group("Klingenspur")

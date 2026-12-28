@@ -11,6 +11,7 @@
 script = ExtResource("1")
 display_name = "Sense"
 model = ExtResource("6")
+shouldered = true
 idle_clip = &"scythe_idle"
 combo = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5")])
 trail_base = Vector3(0.16, -0.03, -0.95)

@@ -157,7 +157,8 @@ def main(folder):
     prims = [w.cutout("sense", rgb, m, h, lambda x, y, h: at(-(y - 752) * s * np.where(np.abs(y - 752) < 60, thin(x), 1), h * s * thin(x), 0.56 - (x - 8) * s), 8)]
     w.save_as("scythe", prims, folder)
 
-    # Karambit: Griffachse vom Ring zum Stern, Faust um die Wicklung.
+    # Karambit: Griffachse vom Ring zum Stern, Faust um die Wicklung. Umgekehrter Griff: Der Ring sitzt am
+    # Zeigefinger, die Klinge kommt am kleinen Finger heraus (+Z) und zeigt am hängenden Arm nach unten.
     s = 0.00062
     w = Weapon()
     m = piece(330, 400)
@@ -169,7 +170,7 @@ def main(folder):
     ax = np.array([400 - 215, 385 - 470.0])
     ax /= np.linalg.norm(ax)
     prims = [w.cutout("karambit", rgb, m, h, lambda x, y, h: at(
-        (-(x - 320) * ax[1] + (y - 412) * ax[0]) * s, h * s, -((x - 320) * ax[0] + (y - 412) * ax[1]) * s), 6)]
+        (-(x - 320) * ax[1] + (y - 412) * ax[0]) * s, h * s, ((x - 320) * ax[0] + (y - 412) * ax[1]) * s), 6)]
     w.save_as("karambit", prims, folder)
 
 

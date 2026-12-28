@@ -191,6 +191,11 @@ func _test_combo() -> void:
 	_check("Kombo endet von selbst", player.state.name == &"Ground")
 
 
+## Stern am Sensenkopf, von der Figur aus gesehen (vorn ist -Z).
+func _scythe_head(hero: HeroModel) -> Vector3:
+	return hero.global_transform.affine_inverse() * (hero.weapon.global_transform * Vector3(0.17, -0.03, -1.19))
+
+
 func _test_scythe() -> void:
 	var left: TrainingDummy = main.get_node("Ebene1/Puppe1")
 	var right: TrainingDummy = main.get_node("Ebene1/Puppe2")
@@ -198,13 +203,17 @@ func _test_scythe() -> void:
 	var hero: HeroModel = player.get_node("Visual/Model/Hero")
 	await _tap("switch_weapon")
 	_check("Wechsel zur Sense", player.weapon.display_name == "Sense")
+	await _ticks(30)
+	_check("Sense liegt im Stand auf der Schulter: Blatt hinter ihr und über dem Kopf", _scythe_head(hero).z > 0.3 and _scythe_head(hero).y > 1.6)
 	_check("Die Hand zeigt nur die Sense", hero.weapon != hero.katana and hero.weapon.visible and not hero.katana.visible)
 
 	left.health = left.max_health
 	right.health = right.max_health
 	left.global_position = player.global_position + Vector3(-1.2, 0, -2.0)
 	right.global_position = player.global_position + Vector3(1.2, 0, -2.0)
-	await _tap("attack", 30)
+	await _tap("attack", 12)
+	_check("Zum Schlag kommt die Sense von der Schulter", hero.weapon.transform.is_equal_approx(hero.katana.transform))
+	await _ticks(18)
 	_check("Ein Sensenhieb trifft zwei Gegner: %d, %d" % [left.health, right.health],
 			left.health == left.max_health - 18 and right.health == right.max_health - 18)
 	while player.state.name == &"Attack":

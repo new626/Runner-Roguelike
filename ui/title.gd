@@ -22,6 +22,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if GameSettings.fullscreen:
 		GameSettings.apply_window()
+	$Veyra.show_weapon(preload("res://assets/models/katana/katana.glb"))
 	$Veyra.play(&"idle", 0.0)
 	%Start.pressed.connect(_start)
 	_connect_window(%Options, _settings)

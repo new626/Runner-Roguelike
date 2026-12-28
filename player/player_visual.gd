@@ -5,6 +5,9 @@ extends Node3D
 
 const GHOST_INTERVAL := 0.045
 const GHOST_FADE := 0.25
+## Sekunden, bis eine Waffe zum Schlag von der Schulter ist und danach wieder darauf.
+const UNSHOULDER_TIME := 0.08
+const SHOULDER_TIME := 0.25
 ## Schlag -> Bewegung, Einstieg in Sekunden und Tempo. So liegt der schnellste
 ## Moment der Klinge im Trefferfenster der Angriffs-Animation.
 const ATTACKS := {
@@ -33,6 +36,7 @@ const JOG_SPEED := 4.0
 var _player: Player
 var _lean := 0.0
 var _ghost_left := 0.0
+var _shouldered := 0.0
 var _last_velocity := Vector3.ZERO
 ## Solange die laufende Einzelbewegung (Absprung, Landung) Vorrang hat.
 var _one_shot_left := 0.0
@@ -64,6 +68,9 @@ func _physics_process(delta: float) -> void:
 	_update_animation()
 	_trail.emitting = _player.state.name in [&"Attack", &"Dash"]
 	_trail_left.emitting = _trail.emitting
+	var rests := _player.weapon.shouldered and _player.state.name not in [&"Attack", &"Hurt"]
+	_shouldered = move_toward(_shouldered, float(rests), delta / (SHOULDER_TIME if rests else UNSHOULDER_TIME))
+	_hero.shoulder(smoothstep(0.0, 1.0, _shouldered))
 
 	if _player.state.name == &"Dash":
 		_ghost_left -= delta
