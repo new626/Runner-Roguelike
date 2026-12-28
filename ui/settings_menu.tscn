@@ -32,21 +32,21 @@ custom_minimum_size = Vector2(0, 12)
 
 [node name="Fullscreen" type="Button" parent="Frame/Rows"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(500, 64)
+custom_minimum_size = Vector2(460, 64)
 theme_override_font_sizes/font_size = 26
 text = "Vollbild"
 script = ExtResource("3")
 
 [node name="Camera" type="Button" parent="Frame/Rows"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(500, 64)
+custom_minimum_size = Vector2(460, 64)
 theme_override_font_sizes/font_size = 26
 text = "Drehung beim Fallen"
 script = ExtResource("3")
 
 [node name="Back" type="Button" parent="Frame/Rows"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(500, 64)
+custom_minimum_size = Vector2(460, 64)
 theme_override_font_sizes/font_size = 26
 text = "Zurück"
 script = ExtResource("3")

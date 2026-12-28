@@ -25,9 +25,11 @@ func _ready() -> void:
 	%Start.pressed.connect(_start)
 	%Options.pressed.connect(func() -> void:
 		_menu.hide()
+		%Logo.hide()
 		_settings.open())
 	_settings.closed.connect(func() -> void:
 		_menu.show()
+		%Logo.show()
 		%Options.grab_focus())
 	%Quit.pressed.connect(get_tree().quit)
 	_play_intro()
