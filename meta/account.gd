@@ -53,7 +53,7 @@ func is_expired() -> bool:
 func sign_in(name_: String, password: String) -> String:
 	var answer := await _request(HTTPClient.METHOD_POST, "/login", {"nick": name_, "pw": password})
 	if answer.status != 200:
-		return answer.data.get("error", "Server nicht erreichbar.")
+		return answer.data.get("error", "Server nicht erreichbar (Fehler %d)." % answer.get("result", 0))
 	nick = answer.data.nick
 	_token = answer.data.token
 	_store_session()
@@ -132,7 +132,7 @@ func _check_expired(status: int) -> void:
 		changed.emit()
 
 
-## Status 0 heißt nicht erreichbar.
+## Status 0 heißt nicht erreichbar, `result` ist dann der Wert aus HTTPRequest.Result.
 func _request(method: HTTPClient.Method, route: String, body: Variant = null) -> Dictionary:
 	var http := HTTPRequest.new()
 	http.timeout = 10.0
@@ -146,7 +146,10 @@ func _request(method: HTTPClient.Method, route: String, body: Variant = null) ->
 	http.queue_free()
 	var data: Variant = JSON.parse_string(result[3].get_string_from_utf8()) if result[3] else null
 	if result[0] != HTTPRequest.RESULT_SUCCESS or data is not Dictionary:
-		return {"status": 0, "data": {}}
+		push_warning("Konto: %s nicht erreichbar, Ergebnis %d, Status %d" % [route, result[0], result[1]])
+		return {"status": 0, "data": {}, "result": result[0]}
+	if result[1] != 200:
+		push_warning("Konto: %s abgelehnt, Status %d: %s" % [route, result[1], data.get("error", "")])
 	return {"status": result[1], "data": data}
 
 
