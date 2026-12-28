@@ -78,7 +78,7 @@ Strg / C  Rutschen
 Linke Maustaste / J  Angriff
 Q  Waffe wechseln   E  Benutzen
 1 2 3  Ebene wählen   R  Neustart
-F1  Hilfe   F2  Hitbox   F3  Kameraschnitt"
+Esc  Pause   F1  Hilfe   F2  Hitbox   F3  Kameraschnitt"
 
 [node name="Health" type="ProgressBar" parent="."]
 anchors_preset = 7

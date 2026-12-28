@@ -8,5 +8,5 @@
 - `kerker/` probiert die 90°-Schächte aus: `kerker.gd` hängt Gänge aus `kerker_gang.gd` aneinander, jeder endet mit Schacht oder Ziel. Taste 2 startet ihn.
 - `burg/burg_parts.gd` ist der Baukasten für Burgteile, `burg/burg.tscn` das spielbare Level. `main.tscn` bleibt die Greybox-Teststrecke.
 - `world_bend.gd` biegt die sichtbare Welt, die Kollision bleibt flach. Damit sich alles mitbiegt: Teile und Lichter aus `BurgParts` nehmen (`box`, `glow`, `light`), kein StandardMaterial3D. Ohne den Knoten `Weltbiegung` ist eine Szene flach.
-- `kammer/kammer.tscn` ist die Startszene: Veyras Runenkammer im Turm, der einzige Ort mit Cyan in der Umgebung. Das Tor führt in die Burg; Tod, Neustart und Ziele dort führen über `home_scene` (`main.gd`) zurück. Ein Sturz führt nur zum Checkpoint.
+- `kammer/kammer.tscn` ist der Anfang jedes Laufs (Spiel starten im Titelbild): Veyras Runenkammer im Turm, der einzige Ort mit Cyan in der Umgebung. Das Tor führt in die Burg; Tod, Neustart und Ziele dort führen über `home_scene` (`main.gd`) zurück. Ein Sturz führt nur zum Checkpoint.
 - `Interactable` ist jede Stelle zum Benutzen (E), mit Schwebetext.

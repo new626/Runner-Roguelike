@@ -1,5 +1,8 @@
 extends Node3D
-## Verdrahtet Figur, Kamera, Ebenen und HUD.
+## Verdrahtet Figur, Kamera, Ebenen, HUD und Pausenmenü.
+
+const PAUSE_MENU := preload("res://ui/pause_menu.tscn")
+const TITLE := "res://ui/title.tscn"
 
 ## Dorthin führen Tod, Neustart und jedes Ziel ohne eigene `next_scene`. Leer = es geht am Checkpoint weiter.
 @export_file("*.tscn") var home_scene := ""
@@ -35,6 +38,11 @@ func _ready() -> void:
 		transition.entered.connect(_on_transition_entered)
 	for goal: Goal in get_tree().get_nodes_in_group(&"goals"):
 		goal.reached.connect(_on_goal_reached.bind(goal))
+	var pause: PauseMenu = PAUSE_MENU.instantiate()
+	pause.has_home = home_scene != ""
+	pause.home_chosen.connect(func() -> void: _leave_to(home_scene))
+	pause.title_chosen.connect(_leave_to.bind(TITLE))
+	add_child(pause)
 	restart()
 	hud.fade(0.0, 0.8)
 

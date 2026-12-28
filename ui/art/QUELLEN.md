@@ -1,0 +1,2 @@
+- `logo.png`, `ecke.png`, `leiste.png`, `icon.png`: Bilder von Tobias, nur freigestellt, beschnitten und verkleinert.
+- `cinzel.ttf`: Cinzel von Natanael Gama, SIL Open Font License 1.1 (`cinzel_OFL.txt`).
