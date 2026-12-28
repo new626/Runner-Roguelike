@@ -178,6 +178,13 @@ class Veyra(Hero):
         h = area * 1.0 / np.maximum(D.min(0) * rad, 0.35 * rad) ** 2
         lu = splu((sp.diags(np.asarray(a.sum(1)).ravel() + h + 1e-12) - a).tocsc())
         W = np.stack([lu.solve(h * (near == k)) for k in range(len(bones))], 1)
+        # Wirbelsäule nach Höhe verteilen, sonst knickt die Rune auf dem Rücken
+        torso, y = ["J_Bip_C_" + b for b in ("Hips", "Spine", "Chest", "UpperChest")], pixel(V)
+        cols = [[b for b, *_ in bones].index(b) for b in torso]
+        above = [np.ones(n)] + [smooth(CENTER[b[8:]][1] + 45, CENTER[b[8:]][1] - 45, y) for b in torso[1:]] + [np.zeros(n)]
+        total = W[:, cols].sum(1)
+        for k, c in enumerate(cols):
+            W[:, c] = total * (above[k] - above[k + 1])
         order = np.argsort(-W, 1)[:, :4]
         W4 = np.take_along_axis(W, order, 1)
         W4 = np.where(W4 < 0.02, 0, W4)
