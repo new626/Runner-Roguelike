@@ -41,6 +41,7 @@ func _process(delta: float) -> void:
 			"   UNVERWUNDBAR" if player.is_invulnerable() else "",
 			"harter Schnitt" if GameSettings.hard_camera_cut else "weiche Drehung",
 		]
+		_status.text += "\n%d Bilder/s" % Engine.get_frames_per_second()
 		if world_bend:
 			_status.text += "\nF4  Welt gebogen: " + world_bend.mode_name()
 

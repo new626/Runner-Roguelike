@@ -20,6 +20,8 @@ func _ready() -> void:
 			[112, -70, 6.0, 24, 21], [-12, -112, 4.0, -26, 14], [36, -128, 4.0, -24, 13], [-10, -146, 4.6, -20, 16],
 			[40, -158, 5.0, -12, 18], [14, -196, 7.0, 4, 24], [-26, 22, 4.0, 12, 14], [22, 14, 3.4, 7, 12]]:
 		tower(Vector3(t[0], TOWN - 10, t[1]), t[2], t[3] - TOWN + 10, t[4])
+		BurgMist.fall_ring(self, Vector3(t[0], t[3] + t[2] * 0.45, t[1]), t[2] * 1.24, 34.0)
+	BurgMist.sea(self, Vector2(240, 280), Vector3(35, TOWN + 9, -75))
 
 
 ## Die drei Geraden der Strecke von oben gesehen.

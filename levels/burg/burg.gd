@@ -19,6 +19,7 @@ func _ready() -> void:
 	_gate(-104.0)
 	_courtyard(-107.0, -136.0)
 	_surroundings()
+	_mist()
 	randomize() # sonst wählt der Ritter in jedem Lauf dieselben Angriffe
 
 
@@ -188,3 +189,24 @@ func _surroundings() -> void:
 		column(2.8, 0.0, 28, far + Vector3((k - 2) * 7.0, 152 + (2 - absi(k - 2)) * 6, 4), slate, 4)
 	var out := Vector3(sin(-0.39), 0, cos(-0.39))
 	rune_band(far + out * 17.6 + Vector3(0, 48, 0), far + out * 14.6 + Vector3(0, 138, 0), Vector3.UP.cross(out), 7.0)
+
+
+## Nebel, der über den Wehrgang kriecht und an den Mauern hinabstürzt.
+func _mist() -> void:
+	for part: Array in [[34.0, 3.0], [-4.5, -34.0], [-55.0, -80.0], [-88.0, -104.0]]:
+		var from: float = part[0]
+		var to: float = part[1]
+		BurgMist.ground(self, Vector2(WIDTH, from - to), Vector3(0, 0, (from + to) * 0.5))
+		for side: float in [-1.0, 1.0]:
+			BurgMist.fall_line(self, Vector3(side * 3.3, 0.6, from), Vector3(side * 3.3, 0.6, to), Vector3(side, 0, 0), 16.0)
+		# Unter der Absprungkante, damit das grüne Band frei bleibt.
+		BurgMist.fall_line(self, Vector3(-3, -0.9, from), Vector3(3, -0.9, from), Vector3.BACK, 14.0)
+	BurgMist.ground(self, Vector2(25, 29), Vector3(0, 0, -121.5), 0.5)
+	for side: float in [-1.0, 1.0]:
+		BurgMist.fall_line(self, Vector3(side * 3.4, 15.2, -104.0), Vector3(side * 7.4, 15.2, -104.0), Vector3.BACK, 15.0, 0.6)
+		BurgMist.fall_line(self, Vector3(side * 6.6, 25.6, -136.0), Vector3(side * 12.0, 25.6, -136.0), Vector3.BACK, 25.0)
+	BurgMist.fall_line(self, Vector3(3.6, 16.0, -37.6), Vector3(11.8, 16.0, -37.6), Vector3.BACK, 28.0)
+	# x, z, Radius, Höhe des Kranzes wie in _surroundings()
+	for t: Array in [[-13, -22, 2.8, 9], [-19, -52, 4.2, 20], [-30, -84, 5.0, 30], [22, -20, 3.6, 13], [30, -78, 5.2, 27], [-17, 8, 3.4, 13], [16, 6, 3.0, 11]]:
+		BurgMist.fall_ring(self, Vector3(t[0], t[3] + t[2] * 0.45, t[1]), t[2] * 1.24, t[3] + 14.0)
+	BurgMist.sea(self, Vector2(220, 300), Vector3(0, -11, -60))

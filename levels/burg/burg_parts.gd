@@ -5,6 +5,7 @@ extends Node3D
 const RUNE_GREEN := Color(0.06, 1.0, 0.22)  # wenig Blau: Cyan gehört nur der Heldin
 const STEP := 0.12
 const BEND_STEP := 4.0
+const TORCH_HALO := preload("res://levels/burg/torch_halo.tres")
 
 var stone := _stone(Color(0.40, 0.385, 0.40), Vector2(1.5, 0.72), 0.35, true)
 var stone_light := _stone(Color(0.62, 0.60, 0.62), Vector2(1.9, 0.9), 0.15, true)
@@ -157,12 +158,15 @@ func banner(at: Vector3, size: Vector2, turn: float) -> void:
 
 
 func torch(at: Vector3, lit := true) -> void:
-	column(0.05, 0.13, 0.5, at - Vector3(0, 0.45, 0), iron, 6)
+	column(0.05, 0.13, 0.5, at - Vector3(0, 0.45, 0), iron, 6).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for layer: Array in [[0.15, 0.62, Color(1.0, 0.30, 0.06), 2.0], [0.09, 0.40, Color(1.0, 0.72, 0.28), 2.6]]:
 		var flame := column(layer[0], 0.0, layer[1], at, glow(layer[2], layer[3]), 6)
 		flame.rotation = Vector3(randf_range(-0.12, 0.12), 0, randf_range(-0.12, 0.12))
+		flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var halo := _add(QuadMesh.new(), at + Vector3(0, 0.3, 0), TORCH_HALO)
+	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if lit:
-		light(at + Vector3(0, 0.4, 0), Color(1.0, 0.62, 0.28), 3.0, 9.0)
+		light(at + Vector3(0, 0.4, 0), Color(1.0, 0.62, 0.28), 3.4, 11.0, TorchLight.new())
 
 
 ## Auslöser für die Figur: Checkpoint, Schacht oder Ziel. at ist der Ort des Knotens, lift hebt nur die Form.
@@ -178,8 +182,7 @@ func trigger(area: Area3D, size: Vector3, at: Vector3, lift := 0.0) -> void:
 	add_child(area)
 
 
-func light(at: Vector3, color: Color, energy: float, reach: float) -> OmniLight3D:
-	var lamp := OmniLight3D.new()
+func light(at: Vector3, color: Color, energy: float, reach: float, lamp := OmniLight3D.new()) -> OmniLight3D:
 	lamp.position = at
 	lamp.light_color = color
 	lamp.light_energy = energy

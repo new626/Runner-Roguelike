@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[sub_resource type="Curve" id="kleiner"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="groesse"]
+curve = SubResource("kleiner")
+
+[sub_resource type="ParticleProcessMaterial" id="flug"]
+emission_shape = 1
+emission_sphere_radius = 0.08
+direction = Vector3(0.3, 1, 0)
+spread = 25.0
+initial_velocity_min = 0.5
+initial_velocity_max = 1.4
+gravity = Vector3(0.3, 0.6, 0)
+scale_min = 0.5
+scale_curve = SubResource("groesse")
+turbulence_enabled = true
+turbulence_noise_strength = 0.6
+turbulence_noise_scale = 2.0
+
+[sub_resource type="StandardMaterial3D" id="glut"]
+shading_mode = 0
+blend_mode = 1
+transparency = 1
+albedo_color = Color(1, 0.5, 0.15, 1)
+emission_enabled = true
+emission = Color(1, 0.4, 0.1, 1)
+emission_energy_multiplier = 1.5
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="funke"]
+material = SubResource("glut")
+size = Vector2(0.06, 0.06)
+
+[node name="Funken" type="GPUParticles3D"]
+visibility_range_end = 26.0
+cast_shadow = 0
+amount = 12
+lifetime = 1.8
+visibility_aabb = AABB(-1.5, -0.5, -1.5, 3, 4, 3)
+process_material = SubResource("flug")
+draw_pass_1 = SubResource("funke")

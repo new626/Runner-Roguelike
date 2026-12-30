@@ -72,6 +72,8 @@ void light() {
 	vec3 c = LIGHT_COLOR / PI;
 	if (LIGHT_IS_DIRECTIONAL) {
 		float lit = smoothstep(0.54, 0.57, half_lambert) * smoothstep(0.3, 0.6, bend_shadow(ATTENUATION, world));
+		// Wolken ziehen vor dem Mond vorbei.
+		lit *= mix(0.45, 1.0, smoothstep(0.36, 0.52, noise(world.xz * 0.045 + TIME * vec2(0.05, 0.03))));
 		float bright = smoothstep(0.80, 0.83, half_lambert) * lit;
 		DIFFUSE_LIGHT += c * mix(shade, vec3(0.86), lit) + c * 0.22 * bright;
 	} else {

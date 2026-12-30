@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://ui/hud.gd" id="15_qsp4k"]
 
 [ext_resource type="Script" path="res://levels/world_bend.gd" id="30"]
+[ext_resource type="Shader" path="res://shaders/moon_rays.gdshader" id="31"]
 
 [sub_resource type="ShaderMaterial" id="sky_mat"]
 shader = ExtResource("3")
@@ -28,9 +29,13 @@ sky = SubResource("sky")
 ambient_light_source = 2
 ambient_light_color = Color(0.58, 0.58, 0.78, 1)
 ambient_light_energy = 0.38
+ssao_enabled = true
+ssao_radius = 1.6
+ssao_intensity = 2.6
+ssao_light_affect = 0.25
 glow_enabled = true
-glow_intensity = 0.55
-glow_bloom = 0.02
+glow_intensity = 0.8
+glow_bloom = 0.03
 glow_hdr_threshold = 1.05
 fog_enabled = true
 fog_mode = 1
@@ -43,6 +48,14 @@ fog_sky_affect = 0.0
 [sub_resource type="ShaderMaterial" id="ink"]
 render_priority = -10
 shader = ExtResource("4")
+
+[sub_resource type="ShaderMaterial" id="strahlen"]
+render_priority = 20
+shader = ExtResource("31")
+
+[sub_resource type="QuadMesh" id="quad_strahlen"]
+material = SubResource("strahlen")
+size = Vector2(2, 2)
 
 [sub_resource type="QuadMesh" id="quad"]
 material = SubResource("ink")
@@ -73,6 +86,10 @@ position = Vector3(-700, 52, 0)
 [node name="Konturen" type="MeshInstance3D" parent="."]
 extra_cull_margin = 16384.0
 mesh = SubResource("quad")
+
+[node name="Mondstrahlen" type="MeshInstance3D" parent="."]
+extra_cull_margin = 16384.0
+mesh = SubResource("quad_strahlen")
 
 [node name="Player" type="CharacterBody3D" parent="." instance=ExtResource("5_cegan")]
 collision_layer = 2

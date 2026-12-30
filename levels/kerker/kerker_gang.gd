@@ -46,6 +46,7 @@ func _corridor() -> void:
 			box(Vector3(0.5, HEIGHT, 0.9), Vector3(side * (WIDTH * 0.5 - 0.2), HEIGHT * 0.5, z), stone_dark)
 			torch(Vector3(side * (WIDTH * 0.5 - 0.7), 3.0, z))
 			z -= 9.0
+	BurgMist.ground(self, Vector2(WIDTH, length), Vector3(0, 0, middle), 0.3)
 
 
 func _shaft() -> void:
@@ -75,6 +76,9 @@ func _shaft() -> void:
 		_chevron(Vector3((k - 1) * 2.2, 3.2, -length - SHAFT_DEPTH + 0.06), Vector2(side, 0.0 if side else -1.0).angle())
 	light(Vector3(0, 3.2, -length - SHAFT_DEPTH + 1.5), RUNE_GREEN, 1.4, 10.0)
 	light(Vector3(side * 4.0, -DROP + 4.0, middle), RUNE_GREEN, 1.4, 12.0)
+
+	BurgMist.fall_line(self, Vector3(-3.4, -0.9, -length), Vector3(3.4, -0.9, -length), Vector3.FORWARD, DROP - 1.5)
+	BurgMist.ground(self, Vector2(SHAFT_WIDTH, SHAFT_DEPTH), Vector3(0, -DROP, middle), 0.4)
 
 	var transition := LevelTransition.new()
 	transition.turn_degrees = turn_degrees
